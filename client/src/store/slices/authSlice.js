@@ -25,7 +25,8 @@ const authSlice = createSlice({
       state.loading = false;
       state.user = action.payload.user;
       state.isAuthenticated = true;
-      state.message = action.payload.message;
+      // No state.message here: Login.jsx already shows the "Logged in" toast, and the
+      // SideBar toasts any state.message, so setting it showed the popup twice.
     },
     loginFailure: (state, action) => {
       state.loading = false;
