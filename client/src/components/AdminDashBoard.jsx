@@ -10,31 +10,19 @@ import { fetchAllBorrows } from "../store/slices/borrowSlice";
 import { getUsers } from "../store/slices/userSlice";
 import {
   Users, BookOpen, ShieldCheck, BookMarked,
-  RotateCcw, TrendingUp, Sparkles, Clock, CheckCircle2, XCircle,
+  RotateCcw, TrendingUp, Clock, CheckCircle2, XCircle,
 } from "lucide-react";
-import { COLLEGE_NAME } from "../constants/college";
 import { fetchProfileRequestCounts } from "../api/students";
 import CloseLibraryButton from "./CloseLibraryButton";
 import LibraryToday from "./LibraryToday";
 import { errorMessage, fetchVisits } from "../api/library";
 
+import PageHeader from "./ui/PageHeader";
+import { C } from "../constants/theme";
+import Button from "./ui/Button";
+import EmptyState from "./ui/EmptyState";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, LineElement, PointElement, ArcElement);
 ChartJS.defaults.font.family = 'Figtree, system-ui, sans-serif';
-
-const C = {
-  bg: "#faf6f0",
-  bgDeep: "#f5ede0",
-  bgCard: "#ffffff",
-  border: "#e8ddd0",
-  orange: "#f97316",
-  orangeDeep: "#ea580c",
-  orangeFaint: "rgba(249,115,22,0.08)",
-  textPrimary: "#2d1f0e",
-  textMuted: "#7a6650",
-  textFaint: "#7a6650",
-  dark: "#1a1612",
-  green: "#22c55e",
-};
 
 // Changes students have asked for, one card per state
 const REQUEST_BOXES = [
@@ -43,7 +31,7 @@ const REQUEST_BOXES = [
   { status: "rejected", label: "Rejected Requests", Icon: XCircle,      color: "#b91c1c", tint: "#fef2f2" },
 ];
 
-const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
+const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
   const dispatch = useDispatch();
   const { allUsers = [] } = useSelector((state) => state.users);
   const { books = [] } = useSelector((state) => state.books);
@@ -152,43 +140,13 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: C.bg,
-        padding: "28px 28px 40px",
-        fontFamily: "var(--font-sans)",
-        boxSizing: "border-box",
-      }}
-    >
+    <div className="page min-h-full bg-cream">
       {/* ── Page header ── */}
-      <div
-        style={{
-          marginBottom: 28,
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? "translateY(0)" : "translateY(-10px)",
-          transition: "opacity 0.4s ease, transform 0.4s ease",
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-        }}
-      >
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: 0, marginBottom: 6 }}>
-            Admin Panel
-          </p>
-          <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: C.textPrimary, fontFamily: "var(--font-serif)", margin: 0, letterSpacing: "-0.01em" }}>
-            Dashboard Overview
-          </h1>
-          <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0", letterSpacing: "0" }}>
-            Monitor your library system at a glance
-          </p>
-        </div>
-
-        <CloseLibraryButton data={today} reload={loadToday} />
-      </div>
+      <PageHeader
+        title="Dashboard Overview"
+        subtitle="Monitor your library system at a glance"
+        actions={<CloseLibraryButton data={today} reload={loadToday} />}
+      />
 
       {/* ── Stat cards: one row on wide screens, fewer columns as the screen narrows ── */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4 mb-5">
@@ -212,8 +170,8 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
                 {stat.value}
               </span>
               <span style={{ display: "block", fontSize: 12, color: C.textMuted, fontWeight: 400 }}>{stat.label}</span>
-              <span style={{ display: "block", marginTop: 14, height: 3, background: C.bgDeep, borderRadius: 4, overflow: "hidden" }}>
-                <span style={{ display: "block", height: "100%", width: `${stat.fill}%`, background: stat.bar, borderRadius: 4, transition: "width 1s ease" }} />
+              <span style={{ display: "block", marginTop: 14, height: 3, background: C.bgDeep, borderRadius: 6, overflow: "hidden" }}>
+                <span style={{ display: "block", height: "100%", width: `${stat.fill}%`, background: stat.bar, borderRadius: 6, transition: "width 1s ease" }} />
               </span>
             </Card>
           );
@@ -226,34 +184,26 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
       {/* Stacked on phones; the chart drops to its own line until there is room for three */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_300px] gap-4 items-start">
 
-        {/* ── Quote card ── */}
-        <div
-          style={{
-            ...cardStyle(260),
-            background: C.dark,
-            position: "relative",
-            overflow: "hidden",
-            minHeight: 180,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ position: "absolute", top: -40, right: -40, width: 140, height: 140, borderRadius: "50%", background: "rgba(249,115,22,0.1)" }} />
-          <div style={{ position: "absolute", bottom: -20, left: -20, width: 80, height: 80, borderRadius: "50%", background: "rgba(249,115,22,0.06)" }} />
-          <div style={{ position: "relative" }}>
-            <span style={{ fontSize: 48, lineHeight: 0.8, color: "#f97316", fontFamily: "var(--font-serif)", display: "block", marginBottom: 10, opacity: 0.6 }}>"</span>
-            <p style={{ fontSize: 15, fontWeight: 700, color: "#fff", fontFamily: "var(--font-serif)", margin: 0, lineHeight: 1.6, letterSpacing: "-0.01em" }}>
-              Embarking on the journey of reading fosters personal growth, nurturing a path towards excellence.
-            </p>
+        {/* ── Quick actions: shortcuts to the pages admins use most ── */}
+        <section aria-labelledby="quick-actions-title" style={cardStyle(260)}>
+          <p className="page-eyebrow !text-ink-soft">Shortcuts</p>
+          <h2 id="quick-actions-title" style={{ fontSize: 16, fontWeight: 700, color: C.textPrimary, margin: "0 0 14px", fontFamily: "var(--font-serif)" }}>
+            Quick actions
+          </h2>
+          <div className="grid gap-2.5">
+            {[
+              { label: "Add or manage books", icon: BookOpen, go: "books" },
+              { label: "Add or manage students", icon: Users, go: "users" },
+              { label: "Review change requests", icon: Clock, go: "requests" },
+              { label: "See who is in the library", icon: TrendingUp, go: "visits" },
+            ].map((action) => (
+              <Button key={action.go} variant="outline" block className="!justify-start !normal-case !tracking-normal" onClick={() => onNavigate?.(action.go)}>
+                <action.icon size={16} aria-hidden="true" />
+                {action.label}
+              </Button>
+            ))}
           </div>
-          <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 20 }}>
-            <p style={{ fontSize: 12, color: "#fb923c", fontWeight: 600, margin: 0, letterSpacing: "0.06em" }}>— {COLLEGE_NAME}</p>
-            <div style={{ padding: "4px 10px", background: "rgba(249,115,22,0.15)", border: "1px solid rgba(249,115,22,0.2)", borderRadius: 6 }}>
-              <Sparkles size={11} color={C.orange} />
-            </div>
-          </div>
-        </div>
+        </section>
 
         {/* ── Borrow activity card ── */}
         <div
@@ -317,20 +267,23 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
             <h2 style={{ fontSize: 14, fontWeight: 700, color: C.textPrimary, margin: "4px 0 0", fontFamily: "var(--font-serif)" }}>User Distribution</h2>
           </div>
 
-          <div style={{ width: 160, height: 160, position: "relative", flexShrink: 0 }}>
-            <Pie data={pieData} options={pieOptions} />
-            {totalMembers > 0 && (
+          {totalUsers > 0 ? (
+            <div style={{ width: 160, height: 160, position: "relative", flexShrink: 0 }} role="img" aria-label={`${adminPct}% of accounts are admins`}>
+              <Pie data={pieData} options={pieOptions} />
               <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                 <p style={{ fontSize: 22, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", lineHeight: 1 }}>{adminPct}%</p>
                 <p style={{ fontSize: 12, color: C.textMuted, margin: "3px 0 0", letterSpacing: "0.1em" }}>admins</p>
               </div>
-            )}
-            {totalMembers === 0 && (
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-                <p style={{ fontSize: 12, color: C.textFaint, textAlign: "center" }}>No data yet</p>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <EmptyState
+              compact
+              icon={Users}
+              title="No students yet"
+              description="The chart appears once students are added."
+              action={onNavigate && <Button variant="outline" size="sm" onClick={() => onNavigate("users")}>Add students</Button>}
+            />
+          )}
 
           <div style={{ width: "100%", marginTop: 18, display: "flex", flexDirection: "column", gap: 8 }}>
             {[
@@ -343,7 +296,7 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
                 key={label}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "8px 12px", background: C.bgDeep, borderRadius: 10, border: `1px solid ${C.border}`,
+                  padding: "8px 12px", background: C.bgDeep, borderRadius: 8, border: `1px solid ${C.border}`,
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -364,7 +317,7 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits }) => {
           50% { opacity: 0.5; transform: scale(0.8); }
         }
       `}</style>
-    </main>
+    </div>
   );
 };
 

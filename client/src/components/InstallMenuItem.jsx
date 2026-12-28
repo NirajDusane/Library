@@ -22,7 +22,7 @@ const InstallMenuItem = ({ onInstall }) => {
         type="button"
         onClick={handleClick}
         aria-expanded={offer ? undefined : showSteps}
-        className="w-full flex items-center gap-2.5 px-3 py-[9px] rounded-[10px] border-0 bg-transparent hover:bg-[#f5ede0] cursor-pointer"
+        className="w-full flex items-center gap-2.5 px-3 py-[9px] rounded-lg border-0 bg-transparent hover:bg-cream-deep cursor-pointer"
         style={{ fontFamily: "var(--font-sans)" }}
       >
         <span className="w-[26px] h-[26px] rounded-lg bg-[#f0e8d8] flex items-center justify-center">
@@ -31,7 +31,7 @@ const InstallMenuItem = ({ onInstall }) => {
         <span className="text-xs font-semibold text-[#4a3728]">Install app</span>
       </button>
       {!offer && showSteps && (
-        <p className="m-0 px-3 pb-2 text-[12px] leading-relaxed text-[#6b563c]" style={{ fontFamily: "var(--font-sans)" }}>
+        <p className="m-0 px-3 pb-2 text-[12px] leading-relaxed text-ink-strong" style={{ fontFamily: "var(--font-sans)" }}>
           {steps}
         </p>
       )}

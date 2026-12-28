@@ -3,20 +3,12 @@ import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { Sparkles, BookOpen, Wand2, CheckCircle2, XCircle } from "lucide-react";
 
-const C = {
-  bg: "#faf6f0",
-  bgDeep: "#f5ede0",
-  bgCard: "#ffffff",
-  border: "#e8ddd0",
-  orange: "#f97316",
-  orangeDeep: "#ea580c",
-  textPrimary: "#2d1f0e",
-  textMuted: "#7a6650",
-  textFaint: "#7a6650",
-  dark: "#1a1612",
-  green: "#22c55e",
-};
+import PageHeader from "./ui/PageHeader";
 
+import { C } from "../constants/theme";
+import Button from "./ui/Button";
+import Field from "./ui/Field";
+import EmptyState from "./ui/EmptyState";
 const GENRES = ["Fiction", "Non-Fiction", "Self-Help", "Technology", "Science", "History", "Biography"];
 
 const AIRecommendations = () => {
@@ -26,7 +18,6 @@ const AIRecommendations = () => {
   const [loading, setLoading] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [error, setError] = useState("");
-  const [inputFocused, setInputFocused] = useState(false);
 
   const toggleGenre = (genre) => {
     setSelectedGenres((prev) =>
@@ -81,52 +72,14 @@ const AIRecommendations = () => {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: C.bg,
-        padding: "28px 28px 40px",
-        fontFamily: "var(--font-sans)",
-        boxSizing: "border-box",
-      }}
-    >
+    <div className="page min-h-full bg-cream">
       {/* ── Page header ── */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-          <div
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: 6,
-              background: `linear-gradient(135deg, ${C.orange}, ${C.orangeDeep})`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 2px 8px rgba(249,115,22,0.3)",
-            }}
-          >
-            <Sparkles size={11} color="#fff" />
-          </div>
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: 0 }}>
-            AI Powered
-          </p>
-        </div>
-        <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: C.textPrimary, fontFamily: "var(--font-serif)", margin: 0, letterSpacing: "-0.01em" }}>
-          Book Recommendations
-        </h1>
-        <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
-          Tell the AI what you enjoy and get personalized picks from our library
-        </p>
-      </div>
+      <PageHeader
+        title="Book Recommendations"
+        subtitle="Tell the AI what you enjoy and get personalized picks from our library"
+      />
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "300px 1fr",
-          gap: 20,
-          alignItems: "start",
-        }}
-      >
+      <div className="grid items-start gap-5 lg:grid-cols-[320px_1fr]">
         {/* ── Input panel ── */}
         <div
           style={{
@@ -151,31 +104,12 @@ const AIRecommendations = () => {
                 return (
                   <button
                     key={genre}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => toggleGenre(genre)}
-                    style={{
-                      padding: "5px 11px",
-                      borderRadius: 8,
-                      border: active ? `1.5px solid rgba(249,115,22,0.3)` : `1.5px solid ${C.border}`,
-                      background: active ? C.dark : C.bgDeep,
-                      color: active ? "#fff" : C.textMuted,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      letterSpacing: "0",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!active) {
-                        e.currentTarget.style.borderColor = "#c4a882";
-                        e.currentTarget.style.color = C.textPrimary;
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!active) {
-                        e.currentTarget.style.borderColor = C.border;
-                        e.currentTarget.style.color = C.textMuted;
-                      }
-                    }}
+                    className={`inline-flex min-h-10 items-center rounded-lg border-[1.5px] px-3.5 text-[length:var(--fs-small)] font-semibold transition-colors max-md:min-h-11 ${
+                      active ? "border-dark bg-dark text-white" : "border-line bg-cream-deep text-ink-soft hover:border-brand-strong hover:text-ink"
+                    }`}
                   >
                     {genre}
                   </button>
@@ -188,84 +122,27 @@ const AIRecommendations = () => {
           <div style={{ height: 1, background: C.border }} />
 
           {/* Textarea */}
-          <div>
-            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 10px" }}>
-              What are you looking for?
-            </p>
-            <textarea
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              onFocus={() => setInputFocused(true)}
-              onBlur={() => setInputFocused(false)}
-              placeholder="e.g. Something motivating about productivity, similar to Atomic Habits..."
-              rows={5}
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                fontSize: 13,
-                color: C.textPrimary,
-                background: inputFocused ? C.bgCard : C.bgDeep,
-                border: `1.5px solid ${inputFocused ? C.orange : C.border}`,
-                borderRadius: 12,
-                outline: "none",
-                resize: "none",
-                fontFamily: "var(--font-sans)",
-                lineHeight: 1.6,
-                transition: "all 0.2s ease",
-                boxShadow: inputFocused ? "0 0 0 3px rgba(249,115,22,0.1)" : "none",
-                boxSizing: "border-box",
-              }}
-            />
-          </div>
+          <Field
+            label="What are you looking for?"
+            as="textarea"
+            rows={5}
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            placeholder="e.g. Something motivating about productivity, similar to Atomic Habits..."
+          />
 
           {/* Error */}
           {error && (
-            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10 }}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8 }}>
               <XCircle size={13} color="#dc2626" style={{ flexShrink: 0, marginTop: 1 }} />
               <p style={{ fontSize: 12, color: "#b91c1c", margin: 0, lineHeight: 1.5 }}>{error}</p>
             </div>
           )}
 
           {/* CTA */}
-          <button
-            onClick={getRecommendations}
-            disabled={loading}
-            style={{
-              width: "100%",
-              padding: "12px",
-              background: loading ? C.bgDeep : C.dark,
-              color: loading ? C.textMuted : "#fff",
-              border: `1.5px solid ${loading ? C.border : C.dark}`,
-              borderRadius: 12,
-              fontSize: 12,
-              fontWeight: 600,
-              letterSpacing: "0.06em",
-              cursor: loading ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              transition: "all 0.2s ease",
-              boxShadow: loading ? "none" : "0 2px 8px rgba(0,0,0,0.15)",
-            }}
-            onMouseEnter={(e) => {
-              if (!loading) {
-                e.currentTarget.style.background = C.orange;
-                e.currentTarget.style.borderColor = C.orange;
-                e.currentTarget.style.boxShadow = "0 4px 14px rgba(249,115,22,0.3)";
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!loading) {
-                e.currentTarget.style.background = C.dark;
-                e.currentTarget.style.borderColor = C.dark;
-                e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.15)";
-              }
-            }}
-          >
-            <Sparkles size={13} />
+          <Button size="lg" block icon={Sparkles} loading={loading} onClick={getRecommendations}>
             {loading ? "Analyzing preferences…" : "Get AI Recommendations"}
-          </button>
+          </Button>
         </div>
 
         {/* ── Results panel ── */}
@@ -330,62 +207,12 @@ const AIRecommendations = () => {
 
           {/* Empty state */}
           {recommendations.length === 0 && !loading && (
-            <div
-              style={{
-                background: C.bgCard,
-                border: `1.5px dashed ${C.border}`,
-                borderRadius: 16,
-                padding: "60px 20px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                textAlign: "center",
-                gap: 12,
-              }}
-            >
-              <div
-                style={{
-                  width: 52,
-                  height: 52,
-                  background: C.bgDeep,
-                  border: `1.5px solid ${C.border}`,
-                  borderRadius: 14,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <BookOpen size={22} color={C.textFaint} />
-              </div>
-              <div>
-                <p style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
-                  Your recommendations will appear here
-                </p>
-                <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
-                  Select genres or describe what you enjoy, then click the button
-                </p>
-              </div>
-
-              {/* Hint chips */}
-              <div style={{ display: "flex", gap: 8, marginTop: 4, flexWrap: "wrap", justifyContent: "center" }}>
-                {["Mystery", "Thriller", "Philosophy"].map((hint) => (
-                  <span
-                    key={hint}
-                    style={{
-                      padding: "4px 12px",
-                      background: C.bgDeep,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 8,
-                      fontSize: 12,
-                      color: C.textFaint,
-                      fontWeight: 400,
-                    }}
-                  >
-                    {hint}
-                  </span>
-                ))}
-              </div>
+            <div className="card border-dashed">
+              <EmptyState
+                icon={BookOpen}
+                title="Your recommendations will appear here"
+                description="Select genres or describe what you enjoy, then click the button."
+              />
             </div>
           )}
 
@@ -418,7 +245,7 @@ const AIRecommendations = () => {
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   background: C.dark,
                   display: "flex",
                   alignItems: "center",
@@ -521,7 +348,7 @@ const AIRecommendations = () => {
                     padding: "4px 10px",
                     background: C.bgDeep,
                     border: `1px solid ${C.border}`,
-                    borderRadius: 7,
+                    borderRadius: 6,
                     fontSize: 11,
                     fontWeight: 600,
                     letterSpacing: "0.14em",
@@ -547,7 +374,7 @@ const AIRecommendations = () => {
           50% { transform: translateY(-5px); opacity: 1; }
         }
       `}</style>
-    </main>
+    </div>
   );
 };
 

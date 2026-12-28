@@ -1,19 +1,21 @@
 // A page that students will get later
 import React from "react";
 import { Hourglass } from "lucide-react";
+import PageHeader from "./ui/PageHeader";
+import EmptyState from "./ui/EmptyState";
 
-const ComingSoon = ({ tag, title }) => (
-  <main className="min-h-full bg-[#faf6f0] p-4 sm:p-7">
-    <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-orange-700 m-0 mb-1.5">{tag}</p>
-    <h1 className="text-[length:var(--fs-h1)] font-bold text-[#2d1f0e] m-0 mb-6" style={{ fontFamily: "var(--font-serif)" }}>{title}</h1>
-    <div className="rounded-2xl bg-white border-[1.5px] border-dashed border-[#e8ddd0] px-6 py-20 text-center">
-      <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200">
-        <Hourglass className="w-6 h-6 text-orange-700" />
-      </span>
-      <p className="text-lg font-bold text-[#2d1f0e] mt-4 mb-1" style={{ fontFamily: "var(--font-serif)" }}>Coming soon</p>
-      <p className="text-[13px] text-[#7a6650] m-0">We are still working on this. Please check back later.</p>
+const ComingSoon = ({ title }) => (
+  <div className="page min-h-full bg-cream">
+    <PageHeader eyebrow="Student" title={title} />
+    <div className="card border-dashed">
+      <EmptyState
+        icon={Hourglass}
+        title="Coming soon"
+        description="We are still working on this. Please check back later."
+        as="h2"
+      />
     </div>
-  </main>
+  </div>
 );
 
 export default ComingSoon;

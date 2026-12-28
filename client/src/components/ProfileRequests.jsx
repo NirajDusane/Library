@@ -1,11 +1,16 @@
 // Admin: changes students have asked for: waiting, approved and rejected
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, RefreshCw, Search, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, RefreshCw, Search, X, ClipboardCheck } from "lucide-react";
 import { approveProfileRequest, fetchProfileRequests, rejectProfileRequest } from "../api/students";
 import { PROFILE_FIELD_LABELS, formatDate } from "../constants/studentFields";
 import useDebouncedValue from "../hooks/useDebouncedValue";
 
+import PageHeader from "./ui/PageHeader";
+import Button from "./ui/Button";
+import Tabs from "./ui/Tabs";
+import SearchBox from "./ui/SearchBox";
+import EmptyState from "./ui/EmptyState";
 const TABS = [
   { id: "pending", label: "Pending", empty: "No requests are waiting" },
   { id: "approved", label: "Approved", empty: "No approved requests yet" },
@@ -31,26 +36,26 @@ const isLong = ({ changes, note }) =>
 const RequestHeader = ({ request }) => (
   <header className="flex items-start justify-between gap-3">
     <div className="min-w-0">
-      <h2 className="m-0 text-[length:var(--fs-h3)] leading-6 font-bold text-[#2d1f0e] break-words" style={{ fontFamily: "var(--font-serif)" }}>{request.student.name}</h2>
-      <p className="m-0 text-xs leading-5 text-[#7a6650] [overflow-wrap:anywhere]">Library No {request.student.libraryNo || "not set"} · {request.student.email}</p>
+      <h2 className="m-0 text-[length:var(--fs-h3)] leading-6 font-bold text-ink break-words" style={{ fontFamily: "var(--font-serif)" }}>{request.student.name}</h2>
+      <p className="m-0 text-xs leading-5 text-ink-soft [overflow-wrap:anywhere]">Library No {request.student.libraryNo || "not set"} · {request.student.email}</p>
     </div>
-    <p className="m-0 shrink-0 text-[12px] leading-6 text-[#7a6650]">{shortDate(request.createdAt)}</p>
+    <p className="m-0 shrink-0 text-[12px] leading-6 text-ink-soft">{shortDate(request.createdAt)}</p>
   </header>
 );
 
 const ChangeList = ({ changes, format = (value) => value }) => (
   <dl className="m-0 flex flex-col gap-2">
     {changes.map(({ field, current, requested }) => (
-      <div key={field} className="rounded-xl bg-[#faf6f0] border border-[#e8ddd0] px-3 py-2">
-        <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7a6650]">{PROFILE_FIELD_LABELS[field]}</dt>
+      <div key={field} className="rounded-xl bg-cream border border-line px-3 py-2">
+        <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-soft">{PROFILE_FIELD_LABELS[field]}</dt>
         <dd className="m-0 mt-1 flex flex-wrap items-center gap-2 text-sm break-words">
           {current !== undefined && (
             <>
-              <span className="min-w-0 text-[#7a6650] line-through">{format(display(field, current))}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#7a6650]" aria-label="changes to" />
+              <span className="min-w-0 text-ink-soft line-through">{format(display(field, current))}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 text-ink-soft" aria-label="changes to" />
             </>
           )}
-          <span className="min-w-0 font-bold text-[#2d1f0e]">{format(display(field, requested))}</span>
+          <span className="min-w-0 font-bold text-ink">{format(display(field, requested))}</span>
         </dd>
       </div>
     ))}
@@ -95,7 +100,7 @@ const Decision = ({ request, onDone, full = false }) => {
         <span className={`px-2.5 py-1 rounded-full font-bold ${request.status === "approved" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
           {request.status === "approved" ? "Approved" : "Rejected"} {shortDate(request.reviewedAt)}
         </span>
-        {request.note && <span className="text-[#7a6650] break-words min-w-0">Reason: {full ? request.note : shorten(request.note)}</span>}
+        {request.note && <span className="text-ink-soft break-words min-w-0">Reason: {full ? request.note : shorten(request.note)}</span>}
       </div>
     );
   }
@@ -118,35 +123,19 @@ const Decision = ({ request, onDone, full = false }) => {
             maxLength={255}
             aria-label="Reason for rejecting"
             placeholder="Reason (optional, the student sees it)"
-            className="flex-1 min-w-[180px] h-9 px-3 rounded-lg border border-[#e8ddd0] text-sm outline-none focus:border-orange-400"
+            className="field-input min-w-[180px] flex-1"
           />
-          <button type="submit" disabled={busy} className="h-9 px-4 rounded-lg bg-red-600 text-white text-xs font-semibold disabled:opacity-50">
-            Confirm reject
-          </button>
-          <button type="button" onClick={() => setRejecting(false)} className="h-9 px-4 rounded-lg border border-[#e8ddd0] text-xs font-normal text-[#7a6650]">
-            Back
-          </button>
+          <Button type="submit" variant="danger" size="sm" loading={busy}>Confirm reject</Button>
+          <Button variant="outline" size="sm" onClick={() => setRejecting(false)}>Back</Button>
         </form>
       ) : (
         <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => decide(() => approveProfileRequest(request.id))}
-            className="flex items-center justify-center gap-2 h-9 w-28 rounded-lg bg-[#1a1612] text-white text-xs font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+          <Button size="sm" icon={Check} loading={busy} onClick={() => decide(() => approveProfileRequest(request.id))}>
             Approve
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setRejecting(true)}
-            className="flex items-center justify-center gap-2 h-9 w-28 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 disabled:opacity-50"
-          >
-            <X className="w-4 h-4" />
+          </Button>
+          <Button variant="outline" size="sm" icon={X} disabled={busy} onClick={() => setRejecting(true)} className="!border-red-200 !text-danger hover:!bg-danger-tint">
             Reject
-          </button>
+          </Button>
         </div>
       )}
     </div>
@@ -168,11 +157,11 @@ const FullRequest = ({ request, onDone, onClose }) => {
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && dialog.current.close()} // the dimmed area
       aria-label={`Full change request from ${request.student.name}`}
-      className="m-auto w-[calc(100%-24px)] max-w-xl max-h-[90dvh] p-0 rounded-2xl border border-[#e8ddd0] bg-white backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-24px)] max-w-xl max-h-[90dvh] p-0 rounded-2xl border border-line bg-white backdrop:bg-black/50"
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex justify-end -mb-2">
-          <button type="button" onClick={() => dialog.current.close()} aria-label="Close" className="text-[#7a6650] hover:text-[#2d1f0e]">
+          <button type="button" onClick={() => dialog.current.close()} aria-label="Close" className="btn btn-ghost btn-icon btn-sm text-ink-soft hover:text-ink">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -191,7 +180,7 @@ const RequestCard = ({ request, onDone }) => {
   const hidden = changes.slice(MAX_FIELDS).map(({ field }) => PROFILE_FIELD_LABELS[field]);
 
   return (
-    <article className="flex flex-col gap-3 min-w-0 bg-white border-[1.5px] border-[#e8ddd0] rounded-2xl p-5" aria-label={`Change request from ${student.name}`}>
+    <article className="flex flex-col gap-3 min-w-0 bg-white border-[1.5px] border-line rounded-2xl p-5" aria-label={`Change request from ${student.name}`}>
       <RequestHeader request={request} />
       <ChangeList changes={changes.slice(0, MAX_FIELDS)} format={shorten} />
 
@@ -215,7 +204,6 @@ const RequestCard = ({ request, onDone }) => {
 
 const PAGE_SIZES = [5, 10, 25, 50, 100];
 const PAGE_SIZE_KEY = "requestsPerPage";
-const PAGE_BUTTON = "h-9 px-3 flex items-center gap-1 rounded-lg border border-[#e8ddd0] bg-white text-xs font-semibold text-[#2d1f0e] hover:border-orange-400 disabled:opacity-40 disabled:hover:border-[#e8ddd0]";
 
 export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
   const [wanted, setWanted] = useState("");
@@ -230,26 +218,20 @@ export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
 
   return (
     // Stays at the bottom of the window on larger screens
-    <nav aria-label="Pages" className="md:sticky md:bottom-0 z-10 mt-4 -mx-7 px-7 py-3 flex flex-wrap items-center justify-between gap-3 bg-[#faf6f0] border-t border-[#e8ddd0]">
-      <p className="m-0 text-xs text-[#7a6650]">
+    <nav aria-label="Pages" className="md:sticky md:bottom-0 z-10 mt-4 -mx-7 px-7 py-3 flex flex-wrap items-center justify-between gap-3 bg-cream border-t border-line">
+      <p className="m-0 text-xs text-ink-soft">
         Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
       </p>
-      <label className="flex items-center gap-2 text-xs text-[#7a6650]">
+      <label className="flex items-center gap-2 text-xs text-ink-soft">
         Per page
-        <select value={limit} onChange={(e) => onLimit(Number(e.target.value))} className="h-9 px-2 rounded-lg border border-[#e8ddd0] bg-white text-xs font-semibold text-[#2d1f0e]">
+        <select value={limit} onChange={(e) => onLimit(Number(e.target.value))} className="h-9 px-2 rounded-lg border border-line bg-white text-xs font-semibold text-ink">
           {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
         </select>
       </label>
       <div className="flex items-center gap-2">
-        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={PAGE_BUTTON}>
-          <ChevronLeft className="w-4 h-4" />
-          Previous
-        </button>
-        <span className="text-xs font-semibold text-[#2d1f0e] whitespace-nowrap">Page {page} of {pages}</span>
-        <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className={PAGE_BUTTON}>
-          Next
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        <Button variant="outline" size="sm" icon={ChevronLeft} disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>
+        <span className="text-xs font-semibold text-ink whitespace-nowrap">Page {page} of {pages}</span>
+        <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next <ChevronRight size={16} aria-hidden="true" /></Button>
       </div>
       <form onSubmit={go} className="flex items-center gap-2" noValidate>
         <input
@@ -260,9 +242,9 @@ export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
           onChange={(e) => setWanted(e.target.value)}
           aria-label="Page number"
           placeholder="Page"
-          className="h-9 w-20 px-2 rounded-lg border border-[#e8ddd0] bg-white text-xs text-[#2d1f0e] outline-none focus:border-orange-400"
+          className="h-9 w-20 px-2 rounded-lg border border-line bg-white text-xs text-ink outline-none focus:border-orange-400"
         />
-        <button type="submit" disabled={!wanted} className={PAGE_BUTTON}>Go</button>
+        <Button type="submit" variant="outline" size="sm" disabled={!wanted}>Go</Button>
       </form>
     </nav>
   );
@@ -315,54 +297,34 @@ const ProfileRequests = ({ initialStatus = "pending" }) => {
   }, [load]);
 
   return (
-    <main className="min-h-screen bg-[#faf6f0] p-7" style={{ fontFamily: "var(--font-sans)" }}>
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-        <div>
-          <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-700">Admin Panel</p>
-          <h1 className="m-0 text-[length:var(--fs-h1)] font-bold text-[#2d1f0e]" style={{ fontFamily: "var(--font-serif)" }}>Change Requests</h1>
-          <p className="m-0 mt-1 text-[12px] text-[#7a6650]">Students' details change only after you approve them</p>
-        </div>
-        <button type="button" onClick={load} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#e8ddd0] bg-white text-xs font-normal text-[#7a6650] hover:text-[#2d1f0e]">
-          <RefreshCw className="w-3.5 h-3.5" />
-          Refresh
-        </button>
-      </div>
+    <div className="page min-h-full bg-cream">
+      <PageHeader
+        title="Change Requests"
+        subtitle="Students' details change only after you approve them"
+        actions={
+          <Button variant="outline" size="sm" onClick={load}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
+        }
+      />
 
-      <div ref={top} className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Request status">
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={status === id}
-            onClick={() => {
-              setStatus(id);
-              setPage(1);
-            }}
-            className={`px-4 py-2 rounded-lg border text-xs font-normal transition-colors ${status === id ? "bg-[#1a1612] border-[#1a1612] text-white" : "bg-white border-[#e8ddd0] text-[#7a6650] hover:text-[#2d1f0e]"}`}
-          >
-            {label}{counts ? ` (${counts[id]})` : ""}
-          </button>
-        ))}
+      <div ref={top} className="mb-4">
+        <Tabs
+          label="Request status"
+          value={status}
+          onChange={(id) => {
+            setStatus(id);
+            setPage(1);
+          }}
+          items={TABS.map(({ id, label }) => ({ key: id, label, count: counts ? counts[id] : undefined }))}
+        />
       </div>
 
       {(counts?.[status] > 0 || query) && (
         <div className="flex flex-wrap items-center gap-3 mb-4">
-          <div className="flex items-center gap-2 flex-1 min-w-[220px] max-w-md px-3 py-2 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] focus-within:border-orange-400">
-            <Search className="w-4 h-4 shrink-0 text-[#7a6650]" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search change requests"
-              placeholder="Search name, library no, email or change…"
-              className="flex-1 min-w-0 bg-transparent outline-none text-sm text-[#2d1f0e]"
-            />
-            {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-[#7a6650] hover:text-[#2d1f0e]">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          <p className="m-0 text-xs text-[#7a6650]" role="status">
+          <SearchBox value={query} onChange={setQuery} placeholder="Search name, library no, email or change…" label="Search change requests" className="min-w-[220px] max-w-md flex-1" />
+          <p className="m-0 text-xs text-ink-soft" role="status">
             {loading
               ? "Loading…"
               : search
@@ -375,9 +337,13 @@ const ProfileRequests = ({ initialStatus = "pending" }) => {
       {requests === null ? (
         <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : requests.length === 0 ? (
-        <p className="m-0 py-16 text-center text-sm text-[#7a6650] border border-dashed border-[#e8ddd0] rounded-2xl">
-          {search ? "No requests match your search" : tab.empty}
-        </p>
+        <div className="card border-dashed">
+          <EmptyState
+            icon={ClipboardCheck}
+            title={search ? "No requests match your search" : tab.empty}
+            description={search ? "Try a different name or word." : "Requests from students will appear here."}
+          />
+        </div>
       ) : (
         <>
           <div className={`grid grid-cols-1 xl:grid-cols-2 gap-4 ${loading ? "opacity-50" : ""}`} aria-busy={loading}>
@@ -402,7 +368,7 @@ const ProfileRequests = ({ initialStatus = "pending" }) => {
           />
         </>
       )}
-    </main>
+    </div>
   );
 };
 

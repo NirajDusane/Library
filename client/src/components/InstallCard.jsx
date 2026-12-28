@@ -4,6 +4,7 @@ import { Smartphone, X } from "lucide-react";
 import useInstall from "../hooks/useInstall";
 import { install } from "../utils/install";
 
+import Button from "./ui/Button";
 const DISMISSED = "installCardDismissed";
 
 const InstallCard = () => {
@@ -21,22 +22,18 @@ const InstallCard = () => {
     <section aria-label="Add the scanner to your home screen" className="relative rounded-2xl bg-white border-[1.5px] border-orange-200 p-4 pr-11 mb-4 flex items-start gap-3">
       <Smartphone className="w-6 h-6 shrink-0 text-orange-700" />
       <div>
-        <p className="m-0 text-[14px] font-semibold text-[#2d1f0e]">Scan faster from your home screen</p>
-        <p className="m-0 mt-1 text-[13px] text-[#6b563c]">
+        <p className="m-0 text-[14px] font-semibold text-ink">Scan faster from your home screen</p>
+        <p className="m-0 mt-1 text-[13px] text-ink-strong">
           {offer ? "Add the scanner as an app. It opens straight to the camera." : steps}
         </p>
         {offer && (
-          <button
-            type="button"
-            onClick={async () => (await install()) && dismiss()}
-            className="mt-3 h-9 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-semibold uppercase tracking-[0.1em]"
-          >
+          <Button size="sm" className="mt-3" onClick={async () => (await install()) && dismiss()}>
             Install
-          </button>
+          </Button>
         )}
       </div>
-      <button type="button" onClick={dismiss} aria-label="Hide this tip" className="absolute top-3 right-3 text-[#7a6650] hover:text-[#2d1f0e]">
-        <X className="w-4 h-4" />
+      <button type="button" onClick={dismiss} aria-label="Hide this tip" className="btn btn-ghost btn-icon btn-sm absolute right-1.5 top-1.5">
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </section>
   );

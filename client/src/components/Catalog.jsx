@@ -6,20 +6,13 @@ import { fetchAllBorrows, resetBorrowSlice } from "../store/slices/borrowSlice";
 import { toggleReturnBookPopup } from "../store/slices/popUpSlice";
 import ReturnBookPopup from "../popups/ReturnBookPopup";
 
-const C = {
-  bg: "#faf6f0",
-  bgDeep: "#f5ede0",
-  bgCard: "#ffffff",
-  border: "#e8ddd0",
-  orange: "#f97316",
-  orangeDeep: "#ea580c",
-  textPrimary: "#2d1f0e",
-  textMuted: "#7a6650",
-  textFaint: "#7a6650",
-  dark: "#1a1612",
-  green: "#22c55e",
-};
+import PageHeader from "./ui/PageHeader";
 
+import { C } from "../constants/theme";
+import StatChips from "./ui/StatChips";
+import Tabs from "./ui/Tabs";
+import Button from "./ui/Button";
+import EmptyState from "./ui/EmptyState";
 const Catalog = () => {
   const dispatch = useDispatch();
   const { returnBookPopup } = useSelector((state) => state.popup);
@@ -75,34 +68,9 @@ const Catalog = () => {
 
   return (
     <>
-      <main
-        style={{
-          minHeight: "100vh",
-          background: C.bg,
-          padding: "28px 28px 40px",
-          fontFamily: "var(--font-sans)",
-          boxSizing: "border-box",
-        }}
-      >
+      <div className="page min-h-full bg-cream">
         {/* ── Page header ── */}
-        <div
-          style={{
-            marginBottom: 24,
-            opacity: mounted ? 1 : 0,
-            transform: mounted ? "translateY(0)" : "translateY(-10px)",
-            transition: "opacity 0.4s ease, transform 0.4s ease",
-          }}
-        >
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: "0 0 6px" }}>
-            Admin
-          </p>
-          <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: C.textPrimary, fontFamily: "var(--font-serif)", margin: 0, letterSpacing: "-0.01em" }}>
-            Borrow Inventory
-          </h1>
-          <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
-            Track all active and overdue borrowings across the library
-          </p>
-        </div>
+        <PageHeader title="Borrow Inventory" subtitle="Track all active and overdue borrowings across the library" />
 
         {/* ── Stat chips + tabs ── */}
         <div
@@ -120,63 +88,15 @@ const Catalog = () => {
         >
           {/* Stat chips */}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {[
+            <StatChips items={[
               { label: "Total", value: allBorrows.filter(b => !b.returned).length, bg: C.bgCard, border: C.border, color: C.textPrimary },
               { label: "Active", value: borrowedBooks.length, bg: "#fff7ed", border: "rgba(249,115,22,0.2)", color: "#c2410c" },
               { label: "Overdue", value: overdueBooks.length, bg: "#fef2f2", border: "#fecaca", color: "#b91c1c" },
-            ].map(({ label, value, bg, border, color }) => (
-              <div
-                key={label}
-                style={{
-                  display: "flex", alignItems: "center", gap: 9,
-                  padding: "8px 14px",
-                  background: bg,
-                  border: `1.5px solid ${border}`,
-                  borderRadius: 12,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                }}
-              >
-                <span style={{ fontSize: 16, fontWeight: 700, color, fontFamily: "var(--font-serif)", lineHeight: 1 }}>{value}</span>
-                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textMuted }}>{label}</span>
-              </div>
-            ))}
+            ]} />
           </div>
 
           {/* Toggle tabs */}
-          <div style={{ display: "flex", background: C.bgDeep, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 4, gap: 3 }}>
-            {tabs.map(({ key, label, count }) => {
-              const active = filter === key;
-              const isOverdueTab = key === "overdue";
-              return (
-                <button
-                  key={key}
-                  onClick={() => setFilter(key)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 7,
-                    padding: "7px 16px",
-                    borderRadius: 9,
-                    border: active ? `1.5px solid ${isOverdueTab ? "#fecaca" : "rgba(249,115,22,0.2)"}` : "1.5px solid transparent",
-                    background: active ? C.bgCard : "transparent",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    boxShadow: active ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
-                  }}
-                >
-                  <span style={{ fontSize: 12, fontWeight: 600, color: active ? C.textPrimary : C.textMuted, letterSpacing: "0", transition: "color 0.2s" }}>
-                    {label}
-                  </span>
-                  <span style={{
-                    fontSize: 12, fontWeight: 600, padding: "2px 7px", borderRadius: 6,
-                    background: active ? (isOverdueTab ? "#b91c1c" : "#c2410c") : C.border,
-                    color: active ? "#fff" : "#6b563c",
-                    transition: "all 0.2s",
-                  }}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <Tabs variant="segmented" label="Borrow status" value={filter} onChange={setFilter} items={tabs.map((t) => ({ ...t, tone: t.key === "overdue" ? "danger" : undefined }))} />
         </div>
 
         {/* ── Table card ── */}
@@ -193,7 +113,7 @@ const Catalog = () => {
           }}
         >
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="rtable-cards" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: C.bgDeep, borderBottom: `1.5px solid ${C.border}` }}>
                   {["#", "Book", "Borrower", "Borrowed On", "Due Date", "Status", "Action"].map((h) => (
@@ -220,16 +140,12 @@ const Catalog = () => {
                   </tr>
                 ) : booksToDisplay.length === 0 ? (
                   <tr>
-                    <td colSpan={7} style={{ padding: "60px 0", textAlign: "center" }}>
-                      <div style={{ width: 52, height: 52, background: C.bgDeep, border: `1.5px solid ${C.border}`, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
-                        <BookA size={22} color={C.textFaint} />
-                      </div>
-                      <p style={{ fontSize: 13, color: C.textMuted, margin: 0, fontWeight: 400, fontFamily: "var(--font-serif)" }}>
-                        No {filter === "borrowed" ? "active" : "overdue"} books found
-                      </p>
-                      <p style={{ fontSize: 12, color: C.textFaint, margin: "5px 0 0" }}>
-                        {filter === "borrowed" ? "No books are currently borrowed" : "All borrowings are within their due date"}
-                      </p>
+                    <td colSpan={7}>
+                      <EmptyState
+                        icon={BookA}
+                        title={`No ${filter === "borrowed" ? "active" : "overdue"} books found`}
+                        description={filter === "borrowed" ? "No books are currently borrowed." : "All borrowings are within their due date."}
+                      />
                     </td>
                   </tr>
                 ) : (
@@ -243,14 +159,14 @@ const Catalog = () => {
                         onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                       >
                         {/* # */}
-                        <td style={{ padding: "14px 18px", fontSize: 12, color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
+                        <td data-label="#" data-hide-sm style={{ padding: "14px 18px", fontSize: 12, color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
                           {index + 1}
                         </td>
 
                         {/* Book */}
-                        <td style={{ padding: "14px 18px" }}>
+                        <td data-label="Book" data-primary style={{ padding: "14px 18px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                            <div style={{ width: 36, height: 50, borderRadius: 7, overflow: "hidden", flexShrink: 0, border: `1px solid ${C.border}`, boxShadow: "2px 2px 8px rgba(0,0,0,0.1)" }}>
+                            <div style={{ width: 36, height: 50, borderRadius: 6, overflow: "hidden", flexShrink: 0, border: `1px solid ${C.border}`, boxShadow: "2px 2px 8px rgba(0,0,0,0.1)" }}>
                               {record.book?.coverImage?.url ? (
                                 <img
                                   src={record.book.coverImage.url}
@@ -276,7 +192,7 @@ const Catalog = () => {
                         </td>
 
                         {/* Borrower */}
-                        <td style={{ padding: "14px 18px" }}>
+                        <td data-label="Borrower" style={{ padding: "14px 18px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                             <div style={{ width: 28, height: 28, borderRadius: 8, overflow: "hidden", flexShrink: 0, border: `1.5px solid rgba(249,115,22,0.15)` }}>
                               {record.user?.avatar?.url ? (
@@ -299,7 +215,7 @@ const Catalog = () => {
                         </td>
 
                         {/* Borrowed On */}
-                        <td style={{ padding: "14px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
+                        <td data-label="Borrowed on" style={{ padding: "14px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                             <Clock size={10} color={C.textFaint} />
                             {formatDate(record.borrowDate || record.createdAt)}
@@ -307,7 +223,7 @@ const Catalog = () => {
                         </td>
 
                         {/* Due Date */}
-                        <td style={{ padding: "14px 18px", whiteSpace: "nowrap" }}>
+                        <td data-label="Due date" style={{ padding: "14px 18px", whiteSpace: "nowrap" }}>
                           <span style={{ fontSize: 12, fontWeight: 600, color: overdue ? "#dc2626" : C.textMuted }}>
                             {overdue && <AlertCircle size={10} color="#dc2626" style={{ display: "inline", marginRight: 4, verticalAlign: "middle" }} />}
                             {formatDate(record.dueDate)}
@@ -315,7 +231,7 @@ const Catalog = () => {
                         </td>
 
                         {/* Status */}
-                        <td style={{ padding: "14px 18px" }}>
+                        <td data-label="Status" style={{ padding: "14px 18px" }}>
                           {overdue ? (
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", borderRadius: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", display: "inline-block", animation: "pulse 1.5s infinite" }} />
@@ -330,37 +246,16 @@ const Catalog = () => {
                         </td>
 
                         {/* Action */}
-                        <td style={{ padding: "14px 18px" }}>
-                          <button
+                        <td data-label="Action" data-actions style={{ padding: "14px 18px" }}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            icon={RotateCcw}
                             onClick={() => openReturnBookPopup(record._id, record.user?.email)}
-                            style={{
-                              display: "inline-flex", alignItems: "center", gap: 6,
-                              padding: "6px 14px",
-                              background: C.dark,
-                              color: "#fff",
-                              border: "none",
-                              borderRadius: 9,
-                              fontSize: 11,
-                              fontWeight: 600,
-                              letterSpacing: "0.1em",
-                              textTransform: "uppercase",
-                              cursor: "pointer",
-                              transition: "all 0.2s ease",
-                              whiteSpace: "nowrap",
-                              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.background = C.orange;
-                              e.currentTarget.style.boxShadow = "0 4px 12px rgba(249,115,22,0.3)";
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.background = C.dark;
-                              e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.15)";
-                            }}
+                            aria-label={`Return ${record.book?.title || "this book"}`}
                           >
-                            <RotateCcw size={10} />
                             Return
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                     );
@@ -381,7 +276,7 @@ const Catalog = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {returnBookPopup && <ReturnBookPopup borrowId={borrowedBookId} email={email} />}
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import QRCode from "qrcode";
 import {
-  Search, X, LogOut, RefreshCw, Download, Printer, QrCode, CalendarOff, Trash2, Plus, DoorOpen, DoorClosed,
+  Check, LogOut, RefreshCw, Download, Printer, QrCode, CalendarOff, Trash2, Plus, DoorOpen, DoorClosed,
 } from "lucide-react";
 import {
   fetchVisits, checkoutVisit, fetchQrToken, rotateQrToken, fetchHolidays, addHoliday, deleteHoliday,
@@ -11,14 +11,20 @@ import {
 import useDebouncedValue from "../hooks/useDebouncedValue";
 import LibraryHours from "./LibraryHours";
 
+import PageHeader from "./ui/PageHeader";
+import Button from "./ui/Button";
+import Tabs from "./ui/Tabs";
+import SearchBox from "./ui/SearchBox";
+import EmptyState from "./ui/EmptyState";
+import Field from "./ui/Field";
 const METHOD_BADGE = {
-  scan: { label: "Scanned", cls: "bg-[#f5ede0] text-[#7a6650] border-[#e8ddd0]" },
+  scan: { label: "Scanned", cls: "bg-cream-deep text-ink-soft border-line" },
   auto: { label: "Auto", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-  admin: { label: "By admin", cls: "bg-[#1a1612] text-white border-[#1a1612]" },
+  admin: { label: "By admin", cls: "bg-dark text-white border-dark" },
 };
 
-const card = "rounded-2xl bg-white border-[1.5px] border-[#e8ddd0]";
-const label = "text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]";
+const card = "rounded-2xl bg-white border-[1.5px] border-line";
+const label = "text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft";
 
 // Canvas text does not wait for web fonts: it would draw with a fallback font if Figtree
 // (or Gelasio, the Georgia stand-in on devices without Georgia) were still downloading.
@@ -172,40 +178,37 @@ const DoorQr = ({ schedule }) => {
     <div className={`${card} p-5`}>
       <h2 className={`${label} flex items-center gap-2 mb-4`}><QrCode className="w-3.5 h-3.5" /> Door QR code</h2>
       {image ? (
-        <img src={image} alt="Library door QR code" className="w-48 h-48 mx-auto rounded-xl border border-[#e8ddd0]" />
+        <img src={image} alt="Library door QR code" className="w-48 h-48 mx-auto rounded-xl border border-line" />
       ) : (
-        <div className="w-48 h-48 mx-auto rounded-xl bg-[#f5ede0] animate-pulse" />
+        <div className="w-48 h-48 mx-auto rounded-xl bg-cream-deep animate-pulse" />
       )}
-      <p className="text-[12px] text-[#7a6650] text-center break-all mt-3">{url}</p>
+      <p className="text-[12px] text-ink-soft text-center break-all mt-3">{url}</p>
       {url.includes("localhost") && (
         <p className="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
           This QR points to localhost, which phones cannot open. Open this page from the address phones use (for example your computer's Wi-Fi IP) before printing.
         </p>
       )}
-      <div className="grid grid-cols-2 gap-2 mt-4">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <a
           href={poster || undefined}
           download="pcmcs-library-qr.png"
-          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[12px] font-semibold text-[#2d1f0e] hover:bg-[#faf6f0]"
+          aria-disabled={!poster}
+          className="btn btn-outline"
         >
-          <Download className="w-3.5 h-3.5" /> Download
+          <Download className="h-4 w-4" aria-hidden="true" /> Download
         </a>
-        <button
-          onClick={print}
-          disabled={!poster}
-          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[12px] font-semibold text-[#2d1f0e] hover:bg-[#faf6f0]"
-        >
-          <Printer className="w-3.5 h-3.5" /> Print
-        </button>
+        <Button variant="outline" icon={Printer} onClick={print} disabled={!poster}>
+          Print
+        </Button>
       </div>
-      <button
+      <Button
+        variant={confirming ? "danger" : "ghost"}
+        block
+        className="mt-2 !normal-case !tracking-normal"
         onClick={() => (confirming ? rotate() : setConfirming(true))}
-        className={`w-full mt-2 py-2.5 rounded-xl text-[12px] font-normal transition-colors ${
-          confirming ? "bg-red-600 text-white" : "bg-[#faf6f0] text-[#7a6650] hover:text-[#2d1f0e]"
-        }`}
       >
         {confirming ? "Click again: the printed QR will stop working" : "Create new QR code"}
-      </button>
+      </Button>
     </div>
   );
 };
@@ -254,48 +257,37 @@ const Holidays = () => {
 
   return (
     <div className={`${card} p-5`}>
-      <p className={`${label} flex items-center gap-2 mb-4`}><CalendarOff className="w-3.5 h-3.5" /> Holidays</p>
-      <form onSubmit={submit} className="space-y-2 mb-4">
-        <input
-          type="date"
-          required
-          min={todayIST()}
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
-        />
-        <div className="flex gap-2">
-          <input
+      <h2 className={`${label} mb-4 flex items-center gap-2`}><CalendarOff className="h-3.5 w-3.5" aria-hidden="true" /> Holidays</h2>
+      <form onSubmit={submit} className="mb-4 space-y-3">
+        <Field label="Date" type="date" required min={todayIST()} value={date} onChange={(e) => setDate(e.target.value)} />
+        <div className="flex items-end gap-2">
+          <Field
+            label="Reason"
             type="text"
             required
             maxLength={100}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="Reason, e.g. Diwali"
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
+            placeholder="e.g. Diwali"
+            className="min-w-0 flex-1"
           />
-          <button
-            type="submit"
-            disabled={saving}
-            aria-label="Add holiday"
-            className="px-3 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
+          <Button type="submit" iconOnly loading={saving} aria-label="Add holiday" className="mb-px shrink-0">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </Button>
         </div>
       </form>
       {holidays.length === 0 ? (
-        <p className="text-[12px] text-[#7a6650] text-center py-2">No upcoming holidays.</p>
+        <EmptyState icon={CalendarOff} compact title="No upcoming holidays" />
       ) : (
         <ul className="space-y-1.5">
           {holidays.map((h) => (
-            <li key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf6f0] text-[12px]">
+            <li key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cream text-[12px]">
               <span className="min-w-0">
-                <b className="text-[#2d1f0e]">{formatDate(h.date)}</b>
-                <span className="text-[#7a6650]"> · {h.reason}</span>
+                <b className="text-ink">{formatDate(h.date)}</b>
+                <span className="text-ink-soft"> · {h.reason}</span>
               </span>
-              <button onClick={() => remove(h.id)} aria-label={`Remove ${h.reason}`} className="text-[#7a6650] hover:text-red-700 shrink-0">
-                <Trash2 className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => remove(h.id)} aria-label={`Remove ${h.reason}`} className="btn btn-ghost btn-icon btn-sm shrink-0 hover:!text-danger">
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -389,26 +381,26 @@ const LibraryVisits = () => {
   const insideOnDate = visits.filter((v) => v.inside).length;
 
   return (
-    <main className="p-7 pb-10 min-h-full bg-[#faf6f0]" style={{ fontFamily: "var(--font-sans)" }}>
-      <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-orange-700 mb-1.5">Management</p>
-          <h1 className="text-[length:var(--fs-h1)] font-bold text-[#2d1f0e] m-0" style={{ fontFamily: "var(--font-serif)" }}>Library Visits</h1>
-          <p className="text-[12px] text-[#7a6650] mt-1">QR check-ins and check-outs. Students still inside are checked out automatically at closing time.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={shownDate}
-            max={today}
-            onChange={(e) => e.target.value && setDate(e.target.value === today ? "" : e.target.value)}
-            className="px-3 py-2 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
-          />
-          <button onClick={refresh} aria-label="Refresh" className="p-2.5 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[#7a6650] hover:text-orange-700">
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-          </button>
-        </div>
-      </div>
+    <div className="page min-h-full bg-cream">
+      <PageHeader
+        title="Library Visits"
+        subtitle="QR check-ins and check-outs. Students still inside are checked out automatically at closing time."
+        actions={
+          <>
+            <input
+              type="date"
+              aria-label="Show visits for this date"
+              value={shownDate}
+              max={today}
+              onChange={(e) => e.target.value && setDate(e.target.value === today ? "" : e.target.value)}
+              className="field-input !w-auto"
+            />
+            <Button variant="outline" iconOnly onClick={refresh} aria-label="Refresh visits">
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary chips */}
       <div className="flex flex-wrap gap-2.5 mb-6">
@@ -425,7 +417,7 @@ const LibraryVisits = () => {
           </div>
         )}
         {[
-          { key: "inside", label: "Inside now", value: data?.summary.insideNow ?? "–", dark: true },
+          { key: "inside", label: "Inside now", value: data?.summary.insideNow ?? "–" },
           { key: "all", label: "Visits", value: data?.summary.visits ?? "–" },
           { key: "students", label: "Students", value: data?.summary.students ?? "–" },
           { key: "auto", label: "Auto checkouts", value: data?.summary.autoCheckouts ?? "–" },
@@ -434,15 +426,20 @@ const LibraryVisits = () => {
           return (
             <button
               key={c.key}
+              type="button"
               onClick={() => pickChip(c.key)}
               aria-pressed={active}
               title={active && c.key !== "all" ? "Click again to show all visits" : `Show ${c.label.toLowerCase()}`}
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border-[1.5px] cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                c.dark ? "bg-[#1a1612] border-[#1a1612]" : "bg-white border-[#e8ddd0]"
-              } ${active ? "ring-2 ring-orange-500 ring-offset-2 ring-offset-[#faf6f0]" : ""}`}
+              className={`flex min-h-11 items-center gap-2.5 rounded-xl border-[1.5px] px-4 py-2.5 transition-colors ${
+                active
+                  ? "border-dark bg-dark text-white shadow-md"
+                  : "border-line bg-white text-ink hover:border-brand-strong"
+              }`}
             >
-              <span className={`text-base font-bold ${c.dark ? "text-white" : "text-[#2d1f0e]"}`} style={{ fontFamily: "var(--font-serif)" }}>{c.value}</span>
-              <span className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${c.dark ? "text-white/60" : "text-[#7a6650]"}`}>{c.label}</span>
+              <span className="font-serif text-base font-bold">{c.value}</span>
+              <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${active ? "text-white/80" : "text-ink-soft"}`}>{c.label}</span>
+              {active && <Check className="h-4 w-4 text-orange-400" aria-hidden="true" />}
+              {active && <span className="sr-only">(selected)</span>}
             </button>
           );
         })}
@@ -451,41 +448,25 @@ const LibraryVisits = () => {
       <div className="grid gap-5 xl:grid-cols-[1fr_280px]">
         {/* Visits table */}
         <div className={`${card} overflow-hidden self-start`}>
-          <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-[#e8ddd0]">
-            <div className="flex gap-1 bg-[#faf6f0] p-1 rounded-xl">
-              {[
-                ["all", `All (${visits.length})`],
-                ["inside", `Inside (${insideOnDate})`],
-                ["out", `Checked out (${visits.length - insideOnDate})`],
-                ["auto", `Auto (${visits.filter((v) => v.checkOutMethod === "auto").length})`],
-                ["students", `Students (${new Set(visits.map((v) => v.user.id)).size})`],
-              ].map(([key, text]) => (
-                <button
-                  key={key}
-                  onClick={() => setFilter(key)}
-                  className={`px-3 py-1.5 rounded-lg text-[12px] font-normal transition-colors ${filter === key ? "bg-white text-[#2d1f0e] shadow-sm" : "text-[#7a6650] hover:text-[#2d1f0e]"}`}
-                >
-                  {text}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#7a6650]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name, lib no, course…"
-                className="flex-1 bg-transparent outline-none text-[13px] text-[#2d1f0e]"
-              />
-              {query && (
-                <button onClick={() => setQuery("")} aria-label="Clear search" className="text-[#7a6650]"><X className="w-3.5 h-3.5" /></button>
-              )}
-            </div>
+          <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-line">
+            <Tabs
+              label="Filter visits"
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { key: "all", label: "All", count: visits.length },
+                { key: "inside", label: "Inside", count: insideOnDate },
+                { key: "out", label: "Checked out", count: visits.length - insideOnDate },
+                { key: "auto", label: "Auto", count: visits.filter((v) => v.checkOutMethod === "auto").length },
+                { key: "students", label: "Students", count: new Set(visits.map((v) => v.user.id)).size },
+              ]}
+            />
+            <SearchBox value={query} onChange={setQuery} placeholder="Name, lib no, course…" label="Search visits" className="w-full sm:w-60" />
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead className="bg-[#f5ede0] text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]">
+            <table className="rtable-cards w-full text-[13px]">
+              <thead className="bg-cream-deep text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft">
                 <tr>
                   {(filter === "students"
                     ? ["Student", "Lib No", "Course", "Visits", "First in", "Last out", "Total time"]
@@ -497,71 +478,69 @@ const LibraryVisits = () => {
               </thead>
               <tbody>
                 {!data ? (
-                  <tr><td colSpan={7} className="py-14 text-center"><div className="w-6 h-6 mx-auto border-2 border-[#e8ddd0] border-t-orange-500 rounded-full animate-spin" /></td></tr>
+                  <tr><td colSpan={7} className="py-14 text-center"><div className="w-6 h-6 mx-auto border-2 border-line border-t-orange-500 rounded-full animate-spin" /></td></tr>
                 ) : rowCount === 0 ? (
-                  <tr><td colSpan={7} className="py-14 text-center text-[13px] text-[#7a6650]">
-                    {filter === "inside"
-                      ? "Nobody is inside right now"
-                      : visits.length
-                      ? "No visits match this filter"
-                      : `No visits on ${formatDate(shownDate)}`}
+                  <tr><td colSpan={7}>
+                    <EmptyState
+                      icon={DoorOpen}
+                      compact
+                      title={filter === "inside" ? "Nobody is inside right now" : visits.length ? "No visits match this filter" : `No visits on ${formatDate(shownDate)}`}
+                      description={visits.length ? "Try another filter or search." : "Visits appear here when students scan the door QR code."}
+                    />
                   </td></tr>
                 ) : filter === "students" ? (
                   studentRows.map((r) => (
-                    <tr key={r.user.id} className="border-t border-[#e8ddd0] hover:bg-[#faf6f0]">
-                      <td className="px-4 py-3">
-                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{r.user.name}</p>
-                        <p className="text-[12px] text-[#7a6650]">{r.user.email}</p>
+                    <tr key={r.user.id} className="border-t border-line hover:bg-cream">
+                      <td data-label="Student" data-primary className="px-4 py-3">
+                        <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{r.user.name}</p>
+                        <p className="text-[12px] text-ink-soft">{r.user.email}</p>
                       </td>
-                      <td className="px-4 py-3 font-bold text-[#2d1f0e] whitespace-nowrap">{r.user.libraryNo || "—"}</td>
-                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{r.user.course ? `${r.user.course} · ${r.user.className}` : "—"}</td>
-                      <td className="px-4 py-3 font-bold text-[#2d1f0e]">{r.count}</td>
-                      <td className="px-4 py-3 text-[#2d1f0e] whitespace-nowrap">{formatTime(r.firstIn)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td data-label="Lib no" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{r.user.libraryNo || "—"}</td>
+                      <td data-label="Course" className="px-4 py-3 text-ink-soft whitespace-nowrap">{r.user.course ? `${r.user.course} · ${r.user.className}` : "—"}</td>
+                      <td data-label="Visits" className="px-4 py-3 font-bold text-ink">{r.count}</td>
+                      <td data-label="First in" className="px-4 py-3 text-ink whitespace-nowrap">{formatTime(r.firstIn)}</td>
+                      <td data-label="Last out" className="px-4 py-3 whitespace-nowrap">
                         {r.inside ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[11px] font-semibold tracking-[0.1em] uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Inside
                           </span>
                         ) : (
-                          <span className="text-[#2d1f0e]">{formatTime(r.lastOut)}</span>
+                          <span className="text-ink">{formatTime(r.lastOut)}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-bold text-[#2d1f0e] whitespace-nowrap">{minutesText(r.minutes)}</td>
+                      <td data-label="Total time" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{minutesText(r.minutes)}</td>
                     </tr>
                   ))
                 ) : (
                   shown.map((v) => (
-                    <tr key={v.id} className="border-t border-[#e8ddd0] hover:bg-[#faf6f0]">
-                      <td className="px-4 py-3">
-                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{v.user.name}</p>
-                        <p className="text-[12px] text-[#7a6650]">{v.user.email}</p>
+                    <tr key={v.id} className="border-t border-line hover:bg-cream">
+                      <td data-label="Student" data-primary className="px-4 py-3">
+                        <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{v.user.name}</p>
+                        <p className="text-[12px] text-ink-soft">{v.user.email}</p>
                       </td>
-                      <td className="px-4 py-3 font-bold text-[#2d1f0e] whitespace-nowrap">{v.user.libraryNo || "—"}</td>
-                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{v.user.course ? `${v.user.course} · ${v.user.className}` : "—"}</td>
-                      <td className="px-4 py-3 text-[#2d1f0e] whitespace-nowrap">{formatTime(v.checkInAt)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td data-label="Lib no" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{v.user.libraryNo || "—"}</td>
+                      <td data-label="Course" className="px-4 py-3 text-ink-soft whitespace-nowrap">{v.user.course ? `${v.user.course} · ${v.user.className}` : "—"}</td>
+                      <td data-label="Check-in" className="px-4 py-3 text-ink whitespace-nowrap">{formatTime(v.checkInAt)}</td>
+                      <td data-label="Check-out" className="px-4 py-3 whitespace-nowrap">
                         {v.inside ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[11px] font-semibold tracking-[0.1em] uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Inside
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-2">
-                            <span className="text-[#2d1f0e]">{formatTime(v.checkOutAt)}</span>
+                            <span className="text-ink">{formatTime(v.checkOutAt)}</span>
                             <span className={`px-2 py-0.5 rounded-md border text-[12px] font-semibold ${METHOD_BADGE[v.checkOutMethod]?.cls}`}>
                               {METHOD_BADGE[v.checkOutMethod]?.label}
                             </span>
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td data-label="Time inside" className="px-4 py-3 text-ink-soft whitespace-nowrap">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
+                      <td data-label="Action" data-actions className="px-4 py-3 text-right">
                         {v.inside && (
-                          <button
-                            onClick={() => checkout(v)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e8ddd0] text-[12px] font-normal text-[#7a6650] hover:text-red-700 hover:border-red-200 whitespace-nowrap"
-                          >
-                            <LogOut className="w-3 h-3" /> Check out
-                          </button>
+                          <Button variant="outline" size="sm" icon={LogOut} onClick={() => checkout(v)} aria-label={`Check out ${v.user.name}`}>
+                            Check out
+                          </Button>
                         )}
                       </td>
                     </tr>
@@ -578,7 +557,7 @@ const LibraryVisits = () => {
           <Holidays />
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 
