@@ -74,7 +74,7 @@ const Header = () => {
       position: "sticky",
       top: 0,
       zIndex: 42, // above the menu-button row (40), below the side menu and its backdrop (45, 50)
-      fontFamily: "'Georgia', serif",
+      fontFamily: "var(--font-serif)",
       background: scrolled ? "rgba(250,246,240,0.98)" : "rgba(250,246,240,0.92)",
       backdropFilter: "blur(20px)",
       boxShadow: scrolled
@@ -125,10 +125,10 @@ const Header = () => {
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      fontSize: 10,
-      fontWeight: 800,
+      fontSize: 12,
+      fontWeight: 600,
       color: "#fff",
-      fontFamily: "system-ui, sans-serif",
+      fontFamily: "var(--font-sans)",
       boxShadow: "0 2px 6px rgba(249,115,22,0.4)",
     },
     // Dropdown styles
@@ -168,7 +168,7 @@ const Header = () => {
         <div style={styles.inner} className="px-3 lg:px-8">
 
           {/* ── LEFT ── */}
-          <p className="m-0 flex-1 min-w-0 pr-3 text-[11px] sm:text-[13px] lg:text-base font-extrabold leading-snug text-[#1a1612]">
+          <p className="m-0 flex-1 min-w-0 pr-3 text-[12px] sm:text-[14px] lg:text-base font-semibold leading-snug text-[#1a1612]">
             {COLLEGE_NAME}
           </p>
 
@@ -211,11 +211,11 @@ const Header = () => {
                 <div className="right-3 sm:right-0 w-[calc(100%-24px)] max-w-[340px] sm:w-[340px]" style={{ ...styles.dropdown, right: undefined }}>
                   <div style={styles.notifHeader}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "#2d1f0e", margin: 0, fontFamily: "system-ui" }}>
+                      <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#2d1f0e", margin: 0, fontFamily: "var(--font-sans)" }}>
                         Notifications
                       </p>
                       {unreadCount > 0 && (
-                        <span style={{ padding: "2px 8px", background: "#f97316", color: "#fff", borderRadius: 10, fontSize: 9, fontWeight: 800, fontFamily: "system-ui" }}>
+                        <span style={{ padding: "2px 8px", background: "#f97316", color: "#fff", borderRadius: 10, fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans)" }}>
                           {unreadCount}
                         </span>
                       )}
@@ -223,7 +223,7 @@ const Header = () => {
                     {unreadCount > 0 && (
                       <button
                         onClick={() => dispatch(markAllNotificationsRead())}
-                        style={{ fontSize: 10, color: "#f97316", background: "none", border: "none", cursor: "pointer", fontWeight: 700, fontFamily: "system-ui" }}
+                        style={{ fontSize: 12, color: "#c2410c", background: "none", border: "none", cursor: "pointer", fontWeight: 600, fontFamily: "var(--font-sans)" }}
                       >
                         Mark all read
                       </button>
@@ -240,8 +240,8 @@ const Header = () => {
                         <div style={{ width: 48, height: 48, background: "#f5ede0", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
                           <Bell size={20} color="#c4a882" />
                         </div>
-                        <p style={{ fontSize: 11, color: "#a89070", fontFamily: "system-ui", margin: 0 }}>All caught up</p>
-                        <p style={{ fontSize: 10, color: "#c4a882", fontFamily: "system-ui", margin: "4px 0 0" }}>No new notifications</p>
+                        <p style={{ fontSize: 12, color: "#7a6650", fontFamily: "var(--font-sans)", margin: 0 }}>All caught up</p>
+                        <p style={{ fontSize: 12, color: "#7a6650", fontFamily: "var(--font-sans)", margin: "4px 0 0" }}>No new notifications</p>
                       </div>
                     ) : (
                       notifications.map((notif) => {
@@ -265,8 +265,8 @@ const Header = () => {
                               <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.dot, display: "block" }} />
                             </div>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <p style={{ fontSize: 12, color: "#2d1f0e", margin: 0, lineHeight: 1.5, fontFamily: "system-ui" }}>{notif.message}</p>
-                              <p style={{ fontSize: 10, color: "#a89070", margin: "4px 0 0", fontFamily: "system-ui" }}>
+                              <p style={{ fontSize: 13, color: "#2d1f0e", margin: 0, lineHeight: 1.5, fontFamily: "var(--font-sans)" }}>{notif.message}</p>
+                              <p style={{ fontSize: 12, color: "#7a6650", margin: "4px 0 0", fontFamily: "var(--font-sans)" }}>
                                 {new Date(notif.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                               </p>
                             </div>
@@ -288,9 +288,9 @@ const Header = () => {
                   <div style={{ padding: "10px 16px", borderTop: "1px solid #e8ddd0", background: "#f5ede0" }}>
                     <button
                       onClick={() => dispatch(fetchNotifications())}
-                      style={{ width: "100%", fontSize: 10, color: "#a89070", background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui", fontWeight: 600 }}
+                      style={{ width: "100%", fontSize: 12, color: "#7a6650", background: "none", border: "none", cursor: "pointer", fontFamily: "var(--font-sans)", fontWeight: 400 }}
                       onMouseEnter={e => e.currentTarget.style.color = "#2d1f0e"}
-                      onMouseLeave={e => e.currentTarget.style.color = "#a89070"}
+                      onMouseLeave={e => e.currentTarget.style.color = "#7a6650"}
                     >
                       Refresh
                     </button>
@@ -322,7 +322,7 @@ const Header = () => {
                     <img src={user.avatar.url} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
                     <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #f97316, #ea580c)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <span style={{ color: "#fff", fontSize: 11, fontWeight: 800, fontFamily: "system-ui" }}>{initials}</span>
+                      <span style={{ color: "#fff", fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans)" }}>{initials}</span>
                     </div>
                   )}
                 </div>
@@ -342,15 +342,15 @@ const Header = () => {
                           <img src={user.avatar.url} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         ) : (
                           <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #f97316, #c2410c)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <span style={{ color: "#fff", fontSize: 13, fontWeight: 800 }}>{initials}</span>
+                            <span style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>{initials}</span>
                           </div>
                         )}
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ color: "#fff", fontSize: 13, fontWeight: 700, margin: 0, fontFamily: "'Georgia', serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <p style={{ color: "#fff", fontSize: 14, fontWeight: 600, margin: 0, fontFamily: "var(--font-serif)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {user?.name}
                         </p>
-                        <p style={{ color: "#e8ddd0", fontSize: 11, margin: "3px 0 0", fontFamily: "system-ui", lineHeight: 1.4, overflowWrap: "anywhere" }}>
+                        <p style={{ color: "#e8ddd0", fontSize: 12, margin: "3px 0 0", fontFamily: "var(--font-sans)", lineHeight: 1.4, overflowWrap: "anywhere" }}>
                           {user?.email}
                         </p>
                       </div>
@@ -365,14 +365,14 @@ const Header = () => {
                       <button
                         key={label}
                         onClick={action}
-                        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "system-ui" }}
+                        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
                         onMouseEnter={e => e.currentTarget.style.background = "#f5ede0"}
                         onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                       >
                         <div style={{ width: 26, height: 26, borderRadius: 8, background: "#f0e8d8", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s" }}>
                           <Icon size={12} color="#a89070" />
                         </div>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: "#4a3728" }}>{label}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: "#4a3728" }}>{label}</span>
                       </button>
                     ))}
                     {/* The installed app is the scanner, so only students get it */}
@@ -382,14 +382,14 @@ const Header = () => {
                   <div style={{ padding: 6, borderTop: "1px solid #e8ddd0" }}>
                     <button
                       onClick={handleLogout}
-                      style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "system-ui" }}
+                      style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
                       onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"}
                       onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                     >
                       <div style={{ width: 26, height: 26, borderRadius: 8, background: "#fef2f2", display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <LogOut size={12} color="#ef4444" />
                       </div>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: "#ef4444" }}>Sign out</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "#ef4444" }}>Sign out</span>
                     </button>
                   </div>
                 </div>

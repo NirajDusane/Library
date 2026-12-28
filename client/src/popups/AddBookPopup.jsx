@@ -42,7 +42,7 @@ const AddBookPopup = () => {
 
         {/* Header */}
         <div className="flex justify-between items-center bg-black text-white px-6 py-4 rounded-t-2xl sticky top-0">
-          <h2 className="text-lg font-bold">Add New Book</h2>
+          <h2 className="font-serif text-[length:var(--fs-h2)] font-bold">Add New Book</h2>
           <button
             onClick={() => dispatch(toggleAddBookPopup())}
             className="text-white text-2xl leading-none hover:text-orange-400 transition-colors"
@@ -55,7 +55,7 @@ const AddBookPopup = () => {
         <div className="p-6 space-y-4">
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Title</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Title</label>
             <input
               type="text"
               value={title}
@@ -66,7 +66,7 @@ const AddBookPopup = () => {
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Author</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Author</label>
             <input
               type="text"
               value={author}
@@ -77,7 +77,7 @@ const AddBookPopup = () => {
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Category</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Category</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
@@ -92,14 +92,14 @@ const AddBookPopup = () => {
               ))}
             </select>
             {!categoriesLoading && categories.length === 0 && (
-              <p className="text-xs text-orange-500 mt-1">
+              <p className="text-xs text-orange-700 mt-1">
                 No categories yet. Add one from the Categories page in the sidebar.
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Description</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -111,7 +111,7 @@ const AddBookPopup = () => {
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Price (₹)</label>
+              <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Price (₹)</label>
               <input
                 type="number"
                 value={price}
@@ -122,7 +122,7 @@ const AddBookPopup = () => {
               />
             </div>
             <div className="flex-1">
-              <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Quantity</label>
+              <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Quantity</label>
               <input
                 type="number"
                 value={quantity}
@@ -135,12 +135,12 @@ const AddBookPopup = () => {
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Cover Image</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Cover Image</label>
             <input
               type="file"
               accept="image/*"
               onChange={(e) => setCoverImage(e.target.files[0])}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2 text-gray-500 text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-500 file:font-semibold hover:file:bg-orange-100 transition-all"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2 text-gray-500 text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700 file:font-semibold hover:file:bg-orange-100 transition-all"
             />
           </div>
 
@@ -149,14 +149,14 @@ const AddBookPopup = () => {
             <button
               type="button"
               onClick={() => dispatch(toggleAddBookPopup())}
-              className="flex-1 py-2 rounded-lg border-2 border-gray-200 text-gray-500 font-semibold hover:bg-gray-50 transition-all"
+              className="flex-1 py-2.5 rounded-lg border-2 border-gray-200 text-gray-500 text-[13px] font-semibold uppercase tracking-[0.06em] hover:bg-gray-50 transition-all"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleAddBook}
-              className="flex-1 py-2 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 transition-all active:scale-95"
+              className="flex-1 py-2.5 rounded-lg bg-orange-500 text-white text-[13px] font-semibold uppercase tracking-[0.06em] hover:bg-orange-600 transition-all active:scale-95"
             >
               Add Book
             </button>

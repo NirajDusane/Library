@@ -28,9 +28,9 @@ const PROBLEM_COLUMNS = [
 ];
 
 const primaryButton =
-  "px-5 py-3 bg-black text-white rounded-xl font-bold uppercase text-[10px] tracking-[0.18em] hover:bg-orange-600 transition-all disabled:bg-gray-300 inline-flex items-center gap-2";
+  "px-5 py-3 bg-black text-white rounded-xl font-semibold uppercase text-[11px] tracking-[0.14em] hover:bg-orange-600 transition-all disabled:bg-gray-300 inline-flex items-center gap-2";
 const plainButton =
-  "px-4 py-3 border border-gray-200 rounded-xl font-bold uppercase text-[10px] tracking-[0.18em] text-gray-600 hover:border-gray-400 inline-flex items-center gap-2";
+  "px-4 py-3 border border-gray-200 rounded-xl font-semibold uppercase text-[11px] tracking-[0.14em] text-gray-600 hover:border-gray-400 inline-flex items-center gap-2";
 
 const saveFile = (blob, name) => {
   const link = document.createElement("a");
@@ -77,7 +77,7 @@ const Results = ({ batch, busy, onImport, onBack }) => {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`px-4 py-2 rounded-full text-xs font-bold border ${
+            className={`px-4 py-2 rounded-full text-xs font-semibold border ${
               tab === key ? "bg-orange-500 border-orange-500 text-white" : "border-gray-200 text-gray-600"
             }`}
           >
@@ -94,7 +94,7 @@ const Results = ({ batch, busy, onImport, onBack }) => {
 
       <div className="border border-gray-100 rounded-xl overflow-auto max-h-[40vh]">
         <table className="w-full text-left text-xs">
-          <thead className="bg-gray-50 sticky top-0 text-gray-400 uppercase tracking-wider text-[9px]">
+          <thead className="bg-gray-50 sticky top-0 text-gray-400 uppercase tracking-[0.06em] text-[11px]">
             <tr>
               {["Row", "Lib No", "Name", "Email", tab === "ready" || tab === "imported" ? "Warnings" : "Problem"].map((h) => (
                 <th key={h} className="px-3 py-2">{h}</th>
@@ -108,7 +108,7 @@ const Results = ({ batch, busy, onImport, onBack }) => {
                 <td className="px-3 py-2 font-bold text-gray-900">{r.values.libraryNo || "—"}</td>
                 <td className="px-3 py-2 text-gray-700">{r.values.name || "—"}</td>
                 <td className="px-3 py-2 text-gray-500 break-all">{r.values.email || "—"}</td>
-                <td className={`px-3 py-2 ${r.errors.length ? "text-red-600" : "text-amber-700"}`}>
+                <td className={`px-3 py-2 ${r.errors.length ? "text-red-700" : "text-amber-700"}`}>
                   {(r.errors.length ? r.errors : r.warnings || []).join("; ")}
                 </td>
               </tr>
@@ -120,7 +120,7 @@ const Results = ({ batch, busy, onImport, onBack }) => {
         </table>
       </div>
       {rows.length > SHOWN_ROWS && (
-        <p className="text-[11px] text-gray-400 mt-2">
+        <p className="text-[12px] text-gray-400 mt-2">
           Showing the first {SHOWN_ROWS} of {rows.length}.{" "}
           {tab === "failed" || tab === "duplicate" ? "Download the problem rows to see them all." : ""}
         </p>
@@ -210,7 +210,7 @@ const ImportStudentsPopup = ({ onClose, onImported }) => {
             key={key}
             type="button"
             onClick={onClick}
-            className={`pb-2 text-xs font-bold uppercase tracking-widest border-b-2 ${
+            className={`pb-2 text-xs font-semibold uppercase tracking-[0.1em] border-b-2 ${
               view === key ? "border-orange-500 text-gray-900" : "border-transparent text-gray-400"
             }`}
           >
@@ -244,7 +244,7 @@ const ImportStudentsPopup = ({ onClose, onImported }) => {
           </div>
         </form>
       ) : !history ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : history.length === 0 ? (
         <p className="text-sm text-gray-400 text-center py-10">No imports yet</p>
       ) : (

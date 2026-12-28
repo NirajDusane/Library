@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { DoorClosed, DoorOpen } from "lucide-react";
 import { closeLibrary, errorMessage, reopenLibrary, to12h } from "../api/library";
 
-const BUTTON = "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-[12px] font-bold disabled:cursor-not-allowed";
+const BUTTON = "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-[13px] font-semibold disabled:cursor-not-allowed";
 
 const ConfirmClose = ({ inside, busy, onCancel, onConfirm }) => {
   const dialog = useRef(null);
@@ -20,13 +20,13 @@ const ConfirmClose = ({ inside, busy, onCancel, onConfirm }) => {
       aria-label="Close the library"
       className="m-auto w-[calc(100%-24px)] max-w-sm p-5 rounded-2xl border border-[#e8ddd0] bg-white backdrop:bg-black/50"
     >
-      <h2 className="m-0 mb-2 text-base font-extrabold text-[#2d1f0e]" style={{ fontFamily: "Georgia, serif" }}>Close the library now?</h2>
-      <p className="m-0 text-[12px] leading-relaxed text-[#6b563c]">
+      <h2 className="m-0 mb-2 text-[length:var(--fs-h3)] font-bold text-[#2d1f0e]" style={{ fontFamily: "var(--font-serif)" }}>Close the library now?</h2>
+      <p className="m-0 text-[13px] leading-relaxed text-[#6b563c]">
         <strong>{inside === 0 ? "No one is inside now." : `${inside} student${inside === 1 ? "" : "s"} inside will be checked out.`}</strong>{" "}
         Students cannot check in again today unless you reopen.
       </p>
       <div className="flex justify-end gap-2 mt-5">
-        <button type="button" onClick={onCancel} className={`${BUTTON} border border-[#e8ddd0] text-[#a89070]`}>Cancel</button>
+        <button type="button" onClick={onCancel} className={`${BUTTON} border border-[#e8ddd0] text-[#7a6650]`}>Cancel</button>
         <button type="button" onClick={onConfirm} disabled={busy} className={`${BUTTON} bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-300`}>
           {busy ? "Closing…" : "Close library"}
         </button>
@@ -80,7 +80,7 @@ const CloseLibraryButton = ({ data, reload }) => {
           <DoorClosed className="w-4 h-4" /> Close library now
         </button>
       )}
-      <p className="m-0 text-[11px] text-[#a89070]">{note}</p>
+      <p className="m-0 text-[12px] text-[#7a6650]">{note}</p>
       {confirming && !over && !closedEarly && (
         <ConfirmClose inside={inside} busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run(closeLibrary)} />
       )}

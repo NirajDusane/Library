@@ -43,7 +43,7 @@ const ProfilePopup = ({ onClose }) => {
 
         {/* Header: stays in place while the rest scrolls */}
         <div className="flex shrink-0 items-center justify-between px-6 py-4 bg-black text-white">
-          <h2 className="text-sm font-black uppercase tracking-widest">My Profile</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.1em]">My Profile</h2>
           <button
             onClick={onClose}
             aria-label="Close"
@@ -62,20 +62,20 @@ const ProfilePopup = ({ onClose }) => {
                 <img src={user.avatar.url} alt="avatar" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
-                  <span className="text-white text-xl font-black">{initials}</span>
+                  <span className="text-white text-xl font-bold">{initials}</span>
                 </div>
               )}
             </div>
-            <p className="text-lg font-black text-gray-900">{user?.name}</p>
+            <p className="text-lg font-bold text-gray-900">{user?.name}</p>
           </div>
 
           {/* Tabs */}
           <div className="flex border-b border-gray-100">
             <button
               onClick={() => setTab("info")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest transition-all ${
+              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-[0.1em] transition-all ${
                 tab === "info"
-                  ? "text-orange-500 border-b-2 border-orange-500"
+                  ? "text-orange-700 border-b-2 border-orange-500"
                   : "text-gray-400 hover:text-gray-600"
               }`}
             >
@@ -84,9 +84,9 @@ const ProfilePopup = ({ onClose }) => {
             </button>
             <button
               onClick={() => setTab("password")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest transition-all ${
+              className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold uppercase tracking-[0.1em] transition-all ${
                 tab === "password"
-                  ? "text-orange-500 border-b-2 border-orange-500"
+                  ? "text-orange-700 border-b-2 border-orange-500"
                   : "text-gray-400 hover:text-gray-600"
               }`}
             >
@@ -110,7 +110,7 @@ const ProfilePopup = ({ onClose }) => {
                   { label: "Confirm New Password", key: "confirmNewPassword", show: showConfirm, toggle: () => setShowConfirm(!showConfirm) },
                 ].map(({ label, key, show, toggle }) => (
                   <div key={key}>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1">
                       {label}
                     </label>
                     <div className="relative">

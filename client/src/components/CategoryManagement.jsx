@@ -20,8 +20,8 @@ const C = {
   orange: "#f97316",
   orangeDeep: "#ea580c",
   textPrimary: "#2d1f0e",
-  textMuted: "#a89070",
-  textFaint: "#c4a882",
+  textMuted: "#7a6650",
+  textFaint: "#7a6650",
   dark: "#1a1612",
   red: "#dc2626",
 };
@@ -130,7 +130,7 @@ const CategoryManagement = () => {
         minHeight: "100vh",
         background: C.bg,
         padding: "28px 28px 40px",
-        fontFamily: "system-ui, sans-serif",
+        fontFamily: "var(--font-sans)",
         boxSizing: "border-box",
       }}
     >
@@ -138,13 +138,13 @@ const CategoryManagement = () => {
 
       {/* ── Page header ── */}
       <div style={{ marginBottom: 24, ...fade(0, -10) }}>
-        <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase", color: C.orange, margin: "0 0 6px" }}>
+        <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: "0 0 6px" }}>
           Admin
         </p>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: C.textPrimary, fontFamily: "Georgia, serif", margin: 0, letterSpacing: "-0.02em" }}>
+        <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: C.textPrimary, fontFamily: "var(--font-serif)", margin: 0, letterSpacing: "-0.01em" }}>
           Categories
         </h1>
-        <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+        <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
           Add, rename and remove the categories used to organise books
         </p>
       </div>
@@ -164,7 +164,7 @@ const CategoryManagement = () => {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           {[
             { label: "Categories", value: categories.length, bg: C.bgCard, border: C.border, color: C.textPrimary },
-            { label: "Books Filed", value: totalBooks, bg: "#fff7ed", border: "rgba(249,115,22,0.25)", color: C.orangeDeep },
+            { label: "Books Filed", value: totalBooks, bg: "#fff7ed", border: "rgba(249,115,22,0.25)", color: "#c2410c" },
             ...(emptyCount > 0 ? [{ label: "Empty", value: emptyCount, bg: C.bgDeep, border: C.border, color: C.textMuted }] : []),
           ].map(({ label, value, bg, border, color }) => (
             <div
@@ -178,8 +178,8 @@ const CategoryManagement = () => {
                 boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
               }}
             >
-              <span style={{ fontSize: 16, fontWeight: 900, color, fontFamily: "Georgia, serif", lineHeight: 1 }}>{value}</span>
-              <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: C.textMuted }}>{label}</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color, fontFamily: "var(--font-serif)", lineHeight: 1 }}>{value}</span>
+              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textMuted }}>{label}</span>
             </div>
           ))}
         </div>
@@ -206,7 +206,7 @@ const CategoryManagement = () => {
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setFocused("search")}
               onBlur={() => setFocused(null)}
-              style={{ flex: 1, background: "transparent", border: "none", outline: "none", fontSize: 12, color: C.textPrimary }}
+              style={{ flex: 1, background: "transparent", border: "none", outline: "none", fontSize: 13, color: C.textPrimary }}
             />
             {search && (
               <button onClick={() => setSearch("")} style={{ background: "none", border: "none", cursor: "pointer", color: C.textFaint, display: "flex" }}>
@@ -232,7 +232,7 @@ const CategoryManagement = () => {
                 borderRadius: 12,
                 boxShadow: focused === "add" ? "0 0 0 3px rgba(249,115,22,0.1)" : "none",
                 outline: "none",
-                fontSize: 12,
+                fontSize: 13,
                 color: C.textPrimary,
                 width: 190,
                 transition: "all 0.2s ease",
@@ -248,9 +248,9 @@ const CategoryManagement = () => {
                 color: "#fff",
                 border: "none",
                 borderRadius: 12,
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: "0.08em",
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: "0.06em",
                 cursor: !newName.trim() || saving ? "not-allowed" : "pointer",
                 transition: "all 0.2s ease",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
@@ -295,7 +295,7 @@ const CategoryManagement = () => {
                     style={{
                       padding: "12px 18px",
                       textAlign: h === "Actions" ? "right" : "left",
-                      fontSize: 8, fontWeight: 800, letterSpacing: "0.22em",
+                      fontSize: 11, fontWeight: 600, letterSpacing: "0.14em",
                       textTransform: "uppercase", color: C.textFaint, whiteSpace: "nowrap",
                     }}
                   >
@@ -317,10 +317,10 @@ const CategoryManagement = () => {
                     <div style={{ width: 52, height: 52, background: C.bgDeep, border: `1.5px solid ${C.border}`, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
                       <Tags size={22} color={C.textFaint} />
                     </div>
-                    <p style={{ fontSize: 12, color: C.textMuted, margin: 0, fontWeight: 700, fontFamily: "Georgia, serif" }}>
+                    <p style={{ fontSize: 13, color: C.textMuted, margin: 0, fontWeight: 400, fontFamily: "var(--font-serif)" }}>
                       {term ? "No categories match your search" : "No categories yet"}
                     </p>
-                    <p style={{ fontSize: 10, color: C.textFaint, margin: "5px 0 0" }}>
+                    <p style={{ fontSize: 12, color: C.textFaint, margin: "5px 0 0" }}>
                       {term ? "Try a different keyword" : "Add your first category above"}
                     </p>
                   </td>
@@ -338,7 +338,7 @@ const CategoryManagement = () => {
                       onMouseEnter={(e) => (e.currentTarget.style.background = C.bgDeep)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     >
-                      <td style={{ padding: "12px 18px", fontSize: 11, color: C.textFaint, fontWeight: 700 }}>
+                      <td style={{ padding: "12px 18px", fontSize: 12, color: C.textFaint, fontWeight: 400 }}>
                         {index + 1}
                       </td>
 
@@ -359,7 +359,7 @@ const CategoryManagement = () => {
                               borderRadius: 10,
                               boxShadow: "0 0 0 3px rgba(249,115,22,0.1)",
                               outline: "none",
-                              fontSize: 12,
+                              fontSize: 13,
                               color: C.textPrimary,
                               width: "100%",
                               maxWidth: 260,
@@ -375,7 +375,7 @@ const CategoryManagement = () => {
                             }}>
                               <Tags size={13} color={hasBooks ? C.orange : C.textFaint} />
                             </span>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: C.textPrimary, fontFamily: "Georgia, serif" }}>
+                            <span style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
                               {category.name}
                             </span>
                           </div>
@@ -389,8 +389,8 @@ const CategoryManagement = () => {
                           padding: "3px 10px",
                           borderRadius: 99,
                           textAlign: "center",
-                          fontSize: 11,
-                          fontWeight: 800,
+                          fontSize: 12,
+                          fontWeight: 600,
                           background: hasBooks ? "#fff7ed" : C.bgDeep,
                           color: hasBooks ? C.orangeDeep : C.textFaint,
                           border: `1px solid ${hasBooks ? "rgba(249,115,22,0.2)" : C.border}`,
@@ -399,7 +399,7 @@ const CategoryManagement = () => {
                         </span>
                       </td>
 
-                      <td style={{ padding: "12px 18px", fontSize: 11, color: C.textMuted, whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "12px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
                         {formatDate(category.createdAt)}
                       </td>
 
@@ -415,17 +415,17 @@ const CategoryManagement = () => {
                           </div>
                         ) : isConfirming ? (
                           <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                            <span style={{ fontSize: 11, fontWeight: 700, color: C.red, marginRight: 4 }}>Delete?</span>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: C.red, marginRight: 4 }}>Delete?</span>
                             <button
                               disabled={saving}
                               onClick={() => confirmDelete(category)}
-                              style={{ padding: "6px 12px", borderRadius: 9, border: "none", background: C.red, color: "#fff", fontSize: 11, fontWeight: 800, cursor: saving ? "not-allowed" : "pointer" }}
+                              style={{ padding: "6px 12px", borderRadius: 9, border: "none", background: C.red, color: "#fff", fontSize: 12, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer" }}
                             >
                               Yes
                             </button>
                             <button
                               onClick={() => setConfirmDeleteId(null)}
-                              style={{ padding: "6px 12px", borderRadius: 9, border: `1.5px solid ${C.border}`, background: C.bgCard, color: C.textMuted, fontSize: 11, fontWeight: 800, cursor: "pointer" }}
+                              style={{ padding: "6px 12px", borderRadius: 9, border: `1.5px solid ${C.border}`, background: C.bgCard, color: C.textMuted, fontSize: 12, fontWeight: 400, cursor: "pointer" }}
                             >
                               No
                             </button>

@@ -11,7 +11,7 @@ const ReadBookPopup = ({ book = {} }) => {
 
         {/* Header */}
         <div className="flex justify-between items-center bg-black text-white px-6 py-4 rounded-t-2xl">
-          <h2 className="text-white text-lg font-bold">Book Details</h2>
+          <h2 className="font-serif text-white text-[length:var(--fs-h2)] font-bold">Book Details</h2>
           <button
             onClick={() => dispatch(toggleReadBookPopup())}
             className="text-white text-2xl leading-none hover:text-orange-400 transition-colors"
@@ -34,28 +34,28 @@ const ReadBookPopup = ({ book = {} }) => {
         {/* Fields */}
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Book Title</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Book Title</label>
             <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-900 font-semibold">
               {book?.title || "N/A"}
             </p>
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Author</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Author</label>
             <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-700">
               {book?.author || "N/A"}
             </p>
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Category</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Category</label>
             <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-700">
               {book?.category || "N/A"}
             </p>
           </div>
 
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Description</label>
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Description</label>
             <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-700 text-sm leading-relaxed">
               {book?.description || "N/A"}
             </p>
@@ -63,13 +63,13 @@ const ReadBookPopup = ({ book = {} }) => {
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Price</label>
+              <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Price</label>
               <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-700">
                 ₹{book?.price ? book.price.toFixed(2) : "N/A"}
               </p>
             </div>
             <div className="flex-1">
-              <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Quantity</label>
+              <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">Quantity</label>
               <p className="border border-gray-200 rounded-lg px-4 py-2 bg-gray-50 text-gray-700">
                 {book?.quantity ?? "N/A"}
               </p>

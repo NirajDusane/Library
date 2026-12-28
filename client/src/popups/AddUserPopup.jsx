@@ -16,7 +16,7 @@ import {
 
 const inputClass =
   "w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all invalid:text-gray-500";
-const labelClass = "block text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-1.5";
+const labelClass = "block text-[11px] uppercase tracking-[0.14em] text-gray-500 font-semibold mb-1.5";
 
 const emptyForm = {
   name: "", libraryNo: "", course: "", className: "", dob: "",
@@ -94,7 +94,7 @@ const AddUserPopup = ({ studentId, onClose }) => {
       width="md:w-[600px]"
     >
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -146,7 +146,7 @@ const AddUserPopup = ({ studentId, onClose }) => {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-4 mt-2 bg-black text-white rounded-2xl font-bold uppercase text-xs tracking-[0.2em] hover:bg-orange-600 transition-all shadow-lg shadow-black/10 active:scale-[0.98] disabled:bg-gray-300 flex items-center justify-center gap-2"
+            className="w-full py-4 mt-2 bg-black text-white rounded-2xl font-semibold uppercase text-xs tracking-[0.14em] hover:bg-orange-600 transition-all shadow-lg shadow-black/10 active:scale-[0.98] disabled:bg-gray-300 flex items-center justify-center gap-2"
           >
             {saving ? (
               <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>

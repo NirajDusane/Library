@@ -22,8 +22,8 @@ const C = {
   orange: "#f97316",
   orangeDeep: "#ea580c",
   textPrimary: "#2d1f0e",
-  textMuted: "#a89070",
-  textFaint: "#c4a882",
+  textMuted: "#7a6650",
+  textFaint: "#7a6650",
   dark: "#1a1612",
   green: "#22c55e",
 };
@@ -41,7 +41,7 @@ const selectStyle = {
   background: "#fff",
   border: `1.5px solid ${C.border}`,
   borderRadius: 12,
-  fontSize: 12,
+  fontSize: 13,
   color: C.textPrimary,
   outline: "none",
 };
@@ -68,13 +68,13 @@ const buttonStyle = (primary) => ({
   color: primary ? "#fff" : C.textPrimary,
   border: primary ? "1.5px solid transparent" : `1.5px solid ${C.border}`,
   borderRadius: 12,
-  fontSize: 10,
-  fontWeight: 800,
-  letterSpacing: "0.15em",
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: "0.14em",
   textTransform: "uppercase",
   cursor: "pointer",
   boxShadow: primary ? "0 4px 12px rgba(249,115,22,0.25)" : "none",
-  fontFamily: "system-ui, sans-serif",
+  fontFamily: "var(--font-sans)",
 });
 
 const Users = () => {
@@ -178,7 +178,7 @@ const Users = () => {
         minHeight: "100vh",
         background: C.bg,
         padding: "28px 28px 40px",
-        fontFamily: "system-ui, sans-serif",
+        fontFamily: "var(--font-sans)",
         boxSizing: "border-box",
       }}
     >
@@ -193,11 +193,11 @@ const Users = () => {
       >
         <p
           style={{
-            fontSize: 9,
-            fontWeight: 800,
-            letterSpacing: "0.28em",
+            fontSize: 11,
+            fontWeight: 600,
+            letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: C.orange,
+            color: "#c2410c",
             margin: "0 0 6px",
           }}
         >
@@ -205,17 +205,17 @@ const Users = () => {
         </p>
         <h1
           style={{
-            fontSize: 22,
-            fontWeight: 900,
+            fontSize: "var(--fs-h1)",
+            fontWeight: 700,
             color: C.textPrimary,
-            fontFamily: "Georgia, serif",
+            fontFamily: "var(--font-serif)",
             margin: 0,
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.01em",
           }}
         >
           User Base
         </h1>
-        <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+        <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
           Students and administrators. Only admins can create accounts.
         </p>
       </div>
@@ -224,7 +224,7 @@ const Users = () => {
       {invites && (!invites.emailReady || invites.queued > 0) && (
         <p
           style={{
-            fontSize: 12,
+            fontSize: 13,
             color: "#9a3412",
             background: "#fff7ed",
             border: "1.5px solid #fed7aa",
@@ -254,7 +254,7 @@ const Users = () => {
         {[
           { label: "Total Users", value: allUsers.length, color: C.textPrimary, bg: C.bgCard },
           { label: "Admins", value: admins, color: C.dark, bg: C.dark, light: true },
-          { label: "Members", value: members, color: C.orange, bg: "#fff7ed", border: "rgba(249,115,22,0.2)" },
+          { label: "Members", value: members, color: "#c2410c", bg: "#fff7ed", border: "rgba(249,115,22,0.2)" },
           { label: "Pending", value: pending, color: "#15803d", bg: "#f0fdf4", border: "#bbf7d0" },
         ].map(({ label, value, color, bg, light, border }) => (
           <div
@@ -273,9 +273,9 @@ const Users = () => {
             <span
               style={{
                 fontSize: 16,
-                fontWeight: 900,
+                fontWeight: 700,
                 color: light ? "#fff" : color,
-                fontFamily: "Georgia, serif",
+                fontFamily: "var(--font-serif)",
                 lineHeight: 1,
               }}
             >
@@ -283,9 +283,9 @@ const Users = () => {
             </span>
             <span
               style={{
-                fontSize: 9,
-                fontWeight: 700,
-                letterSpacing: "0.15em",
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: "0.14em",
                 textTransform: "uppercase",
                 color: light ? "rgba(255,255,255,0.6)" : C.textMuted,
               }}
@@ -324,9 +324,9 @@ const Users = () => {
                 background: "transparent",
                 border: "none",
                 outline: "none",
-                fontSize: 12,
+                fontSize: 13,
                 color: C.textPrimary,
-                fontFamily: "system-ui, sans-serif",
+                fontFamily: "var(--font-sans)",
               }}
             />
             {searchQuery && (
@@ -409,12 +409,12 @@ const Users = () => {
                     style={{
                       padding: "12px 11px",
                       textAlign: "left",
-                      fontSize: 8,
-                      fontWeight: 800,
-                      letterSpacing: "0.22em",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      letterSpacing: "0.14em",
                       textTransform: "uppercase",
                       color: C.textFaint,
-                      fontFamily: "system-ui, sans-serif",
+                      fontFamily: "var(--font-sans)",
                       whiteSpace: "nowrap",
                       background: C.bgDeep,
                     }}
@@ -460,7 +460,7 @@ const Users = () => {
                     >
                       <UsersIcon size={20} color={C.textFaint} />
                     </div>
-                    <p style={{ fontSize: 12, color: C.textMuted, margin: 0, fontWeight: 600 }}>
+                    <p style={{ fontSize: 13, color: C.textMuted, margin: 0, fontWeight: 400 }}>
                       {filtering ? "No users match your search or filters" : "No users found"}
                     </p>
                   </td>
@@ -482,10 +482,10 @@ const Users = () => {
                     <td
                       style={{
                         padding: "14px 11px",
-                        fontSize: 10,
+                        fontSize: 12,
                         color: C.textFaint,
-                        fontFamily: "Georgia, serif",
-                        fontWeight: 700,
+                        fontFamily: "var(--font-serif)",
+                        fontWeight: 400,
                         width: 40,
                       }}
                     >
@@ -526,7 +526,7 @@ const Users = () => {
                                 justifyContent: "center",
                               }}
                             >
-                              <span style={{ color: "#fff", fontSize: 10, fontWeight: 800 }}>
+                              <span style={{ color: "#fff", fontSize: 12, fontWeight: 600 }}>
                                 {getInitials(user.name)}
                               </span>
                             </div>
@@ -535,17 +535,17 @@ const Users = () => {
                         <div>
                           <p
                             style={{
-                              fontSize: 12,
-                              fontWeight: 700,
+                              fontSize: 13,
+                              fontWeight: 600,
                               color: C.textPrimary,
                               margin: 0,
-                              fontFamily: "Georgia, serif",
+                              fontFamily: "var(--font-serif)",
                               whiteSpace: "nowrap",
                             }}
                           >
                             {user.name}
                           </p>
-                          <p style={{ fontSize: 11, color: C.textMuted, margin: "2px 0 0", whiteSpace: "nowrap" }}>
+                          <p style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 0", whiteSpace: "nowrap" }}>
                             {user.email}
                           </p>
                         </div>
@@ -553,7 +553,7 @@ const Users = () => {
                     </td>
 
                     {/* Library number */}
-                    <td style={{ padding: "14px 11px", fontSize: 12, fontWeight: 700, color: C.textPrimary, fontFamily: "Georgia, serif", whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "14px 11px", fontSize: 13, fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)", whiteSpace: "nowrap" }}>
                       {user.libraryNo || <span style={{ color: C.textFaint }}>—</span>}
                     </td>
 
@@ -572,16 +572,16 @@ const Users = () => {
                                 color: colors.color,
                                 border: `1px solid ${colors.border}`,
                                 borderRadius: 8,
-                                fontSize: 9,
-                                fontWeight: 800,
-                                letterSpacing: "0.12em",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: "0.1em",
                                 textTransform: "uppercase",
                               }}
                             >
                               {status.label}
                             </span>
                             {status.detail && (
-                              <p title={user.inviteError || undefined} style={{ fontSize: 9, color: C.textMuted, margin: "4px 0 0" }}>
+                              <p title={user.inviteError || undefined} style={{ fontSize: 12, color: C.textMuted, margin: "4px 0 0" }}>
                                 {status.detail}
                               </p>
                             )}
@@ -591,7 +591,7 @@ const Users = () => {
                     </td>
 
                     {/* Course + class */}
-                    <td style={{ padding: "14px 11px", fontSize: 11, color: C.textMuted, whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "14px 11px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
                       {user.course ? (
                         <>
                           <span style={{ color: C.textPrimary, fontWeight: 700 }}>{user.course}</span>
@@ -603,7 +603,7 @@ const Users = () => {
                     </td>
 
                     {/* Gender */}
-                    <td style={{ padding: "14px 11px", fontSize: 11, color: C.textMuted, whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "14px 11px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
                       {user.gender || <span style={{ color: C.textFaint }}>—</span>}
                     </td>
 
@@ -619,9 +619,9 @@ const Users = () => {
                             background: C.dark,
                             color: "#fff",
                             borderRadius: 8,
-                            fontSize: 9,
-                            fontWeight: 800,
-                            letterSpacing: "0.12em",
+                            fontSize: 11,
+                            fontWeight: 600,
+                            letterSpacing: "0.1em",
                             textTransform: "uppercase",
                             whiteSpace: "nowrap",
                           }}
@@ -637,12 +637,12 @@ const Users = () => {
                             gap: 5,
                             padding: "4px 10px",
                             background: "#fff7ed",
-                            color: C.orange,
+                            color: "#c2410c",
                             border: `1px solid rgba(249,115,22,0.2)`,
                             borderRadius: 8,
-                            fontSize: 9,
-                            fontWeight: 800,
-                            letterSpacing: "0.12em",
+                            fontSize: 11,
+                            fontWeight: 600,
+                            letterSpacing: "0.1em",
                             textTransform: "uppercase",
                             whiteSpace: "nowrap",
                           }}
@@ -657,7 +657,7 @@ const Users = () => {
                     <td
                       style={{
                         padding: "14px 11px",
-                        fontSize: 11,
+                        fontSize: 12,
                         color: C.textMuted,
                         whiteSpace: "nowrap",
                       }}
@@ -670,15 +670,15 @@ const Users = () => {
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <span
                           style={{
-                            fontSize: 13,
-                            fontWeight: 800,
+                            fontSize: 14,
+                            fontWeight: 600,
                             color: C.textPrimary,
-                            fontFamily: "Georgia, serif",
+                            fontFamily: "var(--font-serif)",
                           }}
                         >
                           {user.activeBorrows ?? 0}
                         </span>
-                        <span style={{ fontSize: 9, color: C.textFaint, fontWeight: 600 }}>
+                        <span style={{ fontSize: 12, color: C.textFaint, fontWeight: 400 }}>
                           borrowed
                         </span>
                       </div>
@@ -732,11 +732,11 @@ const Users = () => {
               justifyContent: "space-between",
             }}
           >
-            <p style={{ fontSize: 10, color: C.textMuted, margin: 0, fontWeight: 600 }}>
+            <p style={{ fontSize: 12, color: C.textMuted, margin: 0, fontWeight: 400 }}>
               Showing{" "}
-              <span style={{ color: C.textPrimary, fontWeight: 800 }}>{shown.length}</span>{" "}
+              <span style={{ color: C.textPrimary, fontWeight: 700 }}>{shown.length}</span>{" "}
               of{" "}
-              <span style={{ color: C.textPrimary, fontWeight: 800 }}>{filtered.length}</span>{" "}
+              <span style={{ color: C.textPrimary, fontWeight: 700 }}>{filtered.length}</span>{" "}
               users
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -744,13 +744,13 @@ const Users = () => {
                 <button
                   onClick={clearFilters}
                   style={{
-                    fontSize: 10,
-                    color: C.orange,
+                    fontSize: 12,
+                    color: "#c2410c",
                     background: "none",
                     border: "none",
                     cursor: "pointer",
-                    fontWeight: 700,
-                    fontFamily: "system-ui",
+                    fontWeight: 600,
+                    fontFamily: "var(--font-sans)",
                   }}
                 >
                   Clear filters
@@ -761,7 +761,7 @@ const Users = () => {
                   <button type="button" style={buttonStyle(false)} disabled={current === 1} onClick={() => setPage(current - 1)}>
                     Previous
                   </button>
-                  <span style={{ fontSize: 11, color: C.textMuted }}>Page {current} of {pages}</span>
+                  <span style={{ fontSize: 12, color: C.textMuted }}>Page {current} of {pages}</span>
                   <button type="button" style={buttonStyle(false)} disabled={current === pages} onClick={() => setPage(current + 1)}>
                     Next
                   </button>

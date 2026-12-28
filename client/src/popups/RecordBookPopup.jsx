@@ -20,7 +20,7 @@ const RecordBookPopup = ({ bookId }) => {
 
         {/* Header */}
         <div className="flex justify-between items-center bg-black text-white px-6 py-4 rounded-t-2xl">
-          <h2 className="text-white text-lg font-bold">Borrow Book</h2>
+          <h2 className="font-serif text-white text-[length:var(--fs-h2)] font-bold">Borrow Book</h2>
           <button
             onClick={() => dispatch(toggleRecordBookPopup())}
             className="text-white text-2xl leading-none hover:text-orange-400 transition-colors"
@@ -34,12 +34,12 @@ const RecordBookPopup = ({ bookId }) => {
 
           {/* Auto-filled user info */}
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">
               Borrowing As
             </label>
             <div className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3 bg-gray-50">
               <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0">
-                <span className="text-white text-xs font-black">
+                <span className="text-white text-xs font-semibold">
                   {user?.name?.charAt(0).toUpperCase() || "?"}
                 </span>
               </div>
@@ -53,9 +53,9 @@ const RecordBookPopup = ({ bookId }) => {
           {/* Borrow info */}
           <div className="bg-orange-50 border border-orange-100 rounded-lg px-4 py-3">
             <p className="text-xs text-orange-700 font-semibold">
-              📅 Due date will be set to <span className="font-black">7 days</span> from today.
+              📅 Due date will be set to <span className="font-bold">7 days</span> from today.
             </p>
-            <p className="text-xs text-orange-500 mt-1">
+            <p className="text-xs text-orange-700 mt-1">
               Late returns may incur a fine.
             </p>
           </div>

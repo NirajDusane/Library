@@ -44,7 +44,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="flex min-h-screen" style={{ fontFamily: "'Georgia', serif" }}>
+    <div className="flex min-h-screen">
 
       {/* ── LEFT PANEL ── */}
       <div className="hidden lg:flex lg:w-[52%] relative flex-col overflow-hidden">
@@ -71,15 +71,15 @@ const ResetPassword = () => {
           <div className="flex-1 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-8">
               <div className="w-8 h-px bg-orange-500" />
-              <span className="text-[10px] uppercase tracking-[0.3em] text-orange-400 font-bold">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-orange-400 font-semibold">
                 Account Security
               </span>
             </div>
-            <h2 className="text-[46px] text-white leading-[1.1] mb-6 font-normal">
+            <p className="font-serif text-[length:var(--fs-display)] text-white leading-[1.1] mb-6 font-normal">
               Almost<br />
               back to your<br />
               <span className="text-orange-400 italic">library.</span>
-            </h2>
+            </p>
             <p className="text-gray-400 text-[14px] leading-relaxed max-w-xs">
               Choose a strong password you haven't used before to secure your
               library account.
@@ -87,10 +87,10 @@ const ResetPassword = () => {
           </div>
 
           <div className="border-l-2 border-orange-500/40 pl-4">
-            <p className="text-gray-400 text-[13px] italic leading-relaxed">
+            <p className="text-gray-400 text-[14px] italic leading-relaxed">
               "The automation alone saved us hours every week."
             </p>
-            <p className="text-[11px] text-gray-600 mt-1 uppercase tracking-wider">
+            <p className="text-[11px] text-gray-600 mt-1 uppercase tracking-[0.06em]">
               — School Librarian, Imphal
             </p>
           </div>
@@ -109,14 +109,14 @@ const ResetPassword = () => {
           <div className="max-w-sm w-full mx-auto lg:mx-0">
 
             <div className="mb-10">
-              <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-bold mb-5">
+              <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-semibold mb-5">
                 <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
                 New password
               </div>
-              <h1 className="text-[36px] text-gray-900 leading-tight mb-2 font-normal">
+              <h1 className="font-serif text-[length:var(--fs-auth)] text-gray-900 leading-tight mb-2 font-normal">
                 Reset your<br />password
               </h1>
-              <p className="text-gray-400 text-[13px]">
+              <p className="text-gray-500 text-[14px]">
                 Please choose a strong password you haven't used before.
               </p>
             </div>
@@ -124,7 +124,7 @@ const ResetPassword = () => {
             <form onSubmit={handleResetPassword} className="space-y-4">
               {/* New password */}
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-2">
+                <label className="block text-[11px] uppercase tracking-[0.14em] text-gray-500 font-semibold mb-2">
                   New password
                 </label>
                 <div className="relative">
@@ -149,7 +149,7 @@ const ResetPassword = () => {
 
               {/* Confirm password */}
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-2">
+                <label className="block text-[11px] uppercase tracking-[0.14em] text-gray-500 font-semibold mb-2">
                   Confirm password
                 </label>
                 <div className="relative">
@@ -175,7 +175,7 @@ const ResetPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.2em] font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10 mt-2"
+                className="group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.14em] font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10 mt-2"
               >
                 {loading ? (
                   <>
@@ -191,11 +191,11 @@ const ResetPassword = () => {
               </button>
             </form>
 
-            <p className="text-center text-[13px] text-gray-400 mt-7">
+            <p className="text-center text-[14px] text-gray-500 mt-7">
               Remembered it?{" "}
               <Link
                 to="/login"
-                className="text-orange-500 hover:text-orange-600 font-semibold transition-colors"
+                className="text-orange-700 hover:text-orange-700 font-semibold transition-colors"
               >
                 Sign in
               </Link>
@@ -205,7 +205,7 @@ const ResetPassword = () => {
         </div>
 
         <div className="px-8 sm:px-14 lg:px-16 xl:px-20 py-5 border-t border-gray-100">
-          <p className="text-[10px] text-gray-300 uppercase tracking-widest text-center lg:text-left">
+          <p className="text-[11px] text-gray-500 uppercase tracking-[0.1em] text-center lg:text-left">
             © 2026 {COLLEGE_NAME}
           </p>
         </div>

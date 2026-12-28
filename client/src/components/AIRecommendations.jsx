@@ -11,8 +11,8 @@ const C = {
   orange: "#f97316",
   orangeDeep: "#ea580c",
   textPrimary: "#2d1f0e",
-  textMuted: "#a89070",
-  textFaint: "#c4a882",
+  textMuted: "#7a6650",
+  textFaint: "#7a6650",
   dark: "#1a1612",
   green: "#22c55e",
 };
@@ -86,7 +86,7 @@ const AIRecommendations = () => {
         minHeight: "100vh",
         background: C.bg,
         padding: "28px 28px 40px",
-        fontFamily: "system-ui, sans-serif",
+        fontFamily: "var(--font-sans)",
         boxSizing: "border-box",
       }}
     >
@@ -107,14 +107,14 @@ const AIRecommendations = () => {
           >
             <Sparkles size={11} color="#fff" />
           </div>
-          <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase", color: C.orange, margin: 0 }}>
+          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: 0 }}>
             AI Powered
           </p>
         </div>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: C.textPrimary, fontFamily: "Georgia, serif", margin: 0, letterSpacing: "-0.02em" }}>
+        <h1 style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: C.textPrimary, fontFamily: "var(--font-serif)", margin: 0, letterSpacing: "-0.01em" }}>
           Book Recommendations
         </h1>
-        <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+        <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
           Tell the AI what you enjoy and get personalized picks from our library
         </p>
       </div>
@@ -142,7 +142,7 @@ const AIRecommendations = () => {
         >
           {/* Genres */}
           <div>
-            <p style={{ fontSize: 8, fontWeight: 800, letterSpacing: "0.25em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 12px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 12px" }}>
               Genres you enjoy
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -158,11 +158,11 @@ const AIRecommendations = () => {
                       border: active ? `1.5px solid rgba(249,115,22,0.3)` : `1.5px solid ${C.border}`,
                       background: active ? C.dark : C.bgDeep,
                       color: active ? "#fff" : C.textMuted,
-                      fontSize: 10,
-                      fontWeight: 700,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: "pointer",
                       transition: "all 0.2s ease",
-                      letterSpacing: "0.03em",
+                      letterSpacing: "0",
                     }}
                     onMouseEnter={(e) => {
                       if (!active) {
@@ -189,7 +189,7 @@ const AIRecommendations = () => {
 
           {/* Textarea */}
           <div>
-            <p style={{ fontSize: 8, fontWeight: 800, letterSpacing: "0.25em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 10px" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 10px" }}>
               What are you looking for?
             </p>
             <textarea
@@ -202,14 +202,14 @@ const AIRecommendations = () => {
               style={{
                 width: "100%",
                 padding: "12px 14px",
-                fontSize: 12,
+                fontSize: 13,
                 color: C.textPrimary,
                 background: inputFocused ? C.bgCard : C.bgDeep,
                 border: `1.5px solid ${inputFocused ? C.orange : C.border}`,
                 borderRadius: 12,
                 outline: "none",
                 resize: "none",
-                fontFamily: "system-ui, sans-serif",
+                fontFamily: "var(--font-sans)",
                 lineHeight: 1.6,
                 transition: "all 0.2s ease",
                 boxShadow: inputFocused ? "0 0 0 3px rgba(249,115,22,0.1)" : "none",
@@ -222,7 +222,7 @@ const AIRecommendations = () => {
           {error && (
             <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10 }}>
               <XCircle size={13} color="#dc2626" style={{ flexShrink: 0, marginTop: 1 }} />
-              <p style={{ fontSize: 11, color: "#dc2626", margin: 0, lineHeight: 1.5 }}>{error}</p>
+              <p style={{ fontSize: 12, color: "#b91c1c", margin: 0, lineHeight: 1.5 }}>{error}</p>
             </div>
           )}
 
@@ -237,8 +237,8 @@ const AIRecommendations = () => {
               color: loading ? C.textMuted : "#fff",
               border: `1.5px solid ${loading ? C.border : C.dark}`,
               borderRadius: 12,
-              fontSize: 11,
-              fontWeight: 800,
+              fontSize: 12,
+              fontWeight: 600,
               letterSpacing: "0.06em",
               cursor: loading ? "not-allowed" : "pointer",
               display: "flex",
@@ -303,10 +303,10 @@ const AIRecommendations = () => {
                 <Wand2 size={16} color="#fff" />
               </div>
               <div style={{ textAlign: "center" }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "Georgia, serif" }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
                   AI is analyzing your preferences…
                 </p>
-                <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+                <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
                   Finding the best matches from your library
                 </p>
               </div>
@@ -359,10 +359,10 @@ const AIRecommendations = () => {
                 <BookOpen size={22} color={C.textFaint} />
               </div>
               <div>
-                <p style={{ fontSize: 13, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "Georgia, serif" }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
                   Your recommendations will appear here
                 </p>
-                <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+                <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
                   Select genres or describe what you enjoy, then click the button
                 </p>
               </div>
@@ -377,9 +377,9 @@ const AIRecommendations = () => {
                       background: C.bgDeep,
                       border: `1px solid ${C.border}`,
                       borderRadius: 8,
-                      fontSize: 10,
+                      fontSize: 12,
                       color: C.textFaint,
-                      fontWeight: 600,
+                      fontWeight: 400,
                     }}
                   >
                     {hint}
@@ -427,7 +427,7 @@ const AIRecommendations = () => {
                   boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
                 }}
               >
-                <span style={{ color: "#fff", fontSize: 12, fontWeight: 900, fontFamily: "Georgia, serif" }}>
+                <span style={{ color: "#fff", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-serif)" }}>
                   {index + 1}
                 </span>
               </div>
@@ -436,10 +436,10 @@ const AIRecommendations = () => {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 14, fontWeight: 800, color: C.textPrimary, margin: 0, fontFamily: "Georgia, serif" }}>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
                       {book.title}
                     </p>
-                    <p style={{ fontSize: 11, color: C.textMuted, margin: "3px 0 0" }}>
+                    <p style={{ fontSize: 12, color: C.textMuted, margin: "3px 0 0" }}>
                       by {book.author}
                     </p>
                   </div>
@@ -453,8 +453,8 @@ const AIRecommendations = () => {
                         background: matchBg(book.match),
                         border: `1px solid ${matchBorder(book.match)}`,
                         borderRadius: 8,
-                        fontSize: 10,
-                        fontWeight: 800,
+                        fontSize: 12,
+                        fontWeight: 600,
                         color: matchColor(book.match),
                         whiteSpace: "nowrap",
                       }}
@@ -474,8 +474,8 @@ const AIRecommendations = () => {
                           color: "#15803d",
                           border: "1px solid #bbf7d0",
                           borderRadius: 8,
-                          fontSize: 9,
-                          fontWeight: 800,
+                          fontSize: 11,
+                          fontWeight: 600,
                           letterSpacing: "0.1em",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
@@ -495,8 +495,8 @@ const AIRecommendations = () => {
                           color: C.textMuted,
                           border: `1px solid ${C.border}`,
                           borderRadius: 8,
-                          fontSize: 9,
-                          fontWeight: 800,
+                          fontSize: 11,
+                          fontWeight: 600,
                           letterSpacing: "0.1em",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
@@ -510,7 +510,7 @@ const AIRecommendations = () => {
                 </div>
 
                 {/* Reason */}
-                <p style={{ fontSize: 12, color: C.textMuted, margin: "10px 0 10px", lineHeight: 1.65 }}>
+                <p style={{ fontSize: 13, color: C.textMuted, margin: "10px 0 10px", lineHeight: 1.65 }}>
                   {book.reason}
                 </p>
 
@@ -522,9 +522,9 @@ const AIRecommendations = () => {
                     background: C.bgDeep,
                     border: `1px solid ${C.border}`,
                     borderRadius: 7,
-                    fontSize: 8,
-                    fontWeight: 800,
-                    letterSpacing: "0.18em",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: "0.14em",
                     textTransform: "uppercase",
                     color: C.textFaint,
                   }}

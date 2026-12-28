@@ -47,35 +47,35 @@ const LibraryCheckIn = () => {
   const { status, current, visits, holidays } = data;
 
   return (
-    <main className="p-7 pb-10 min-h-full bg-[#faf6f0]" style={{ fontFamily: "system-ui, sans-serif" }}>
-      <p className="text-[9px] font-extrabold tracking-[0.28em] uppercase text-orange-500 mb-1.5">Library</p>
-      <h1 className="text-[22px] font-black text-[#2d1f0e] m-0" style={{ fontFamily: "Georgia, serif" }}>Check-in</h1>
-      <p className="text-[11px] text-[#a89070] mt-1 mb-6">Scan the QR code on the library door when you enter and again when you leave.</p>
+    <main className="p-7 pb-10 min-h-full bg-[#faf6f0]" style={{ fontFamily: "var(--font-sans)" }}>
+      <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-orange-700 mb-1.5">Library</p>
+      <h1 className="text-[length:var(--fs-h1)] font-bold text-[#2d1f0e] m-0" style={{ fontFamily: "var(--font-serif)" }}>Check-in</h1>
+      <p className="text-[12px] text-[#7a6650] mt-1 mb-6">Scan the QR code on the library door when you enter and again when you leave.</p>
 
       <div className="grid gap-4 lg:grid-cols-3 mb-6">
         {/* Current state + scan */}
         <div className={`lg:col-span-2 rounded-2xl p-6 border-[1.5px] ${current ? "bg-green-50 border-green-200" : "bg-white border-[#e8ddd0]"}`}>
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#a89070] mb-2">Your status</p>
+              <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650] mb-2">Your status</p>
               {current ? (
                 <>
-                  <p className="text-2xl font-black text-green-700" style={{ fontFamily: "Georgia, serif" }}>Inside the library</p>
+                  <p className="text-2xl font-bold text-green-700" style={{ fontFamily: "var(--font-serif)" }}>Inside the library</p>
                   <p className="text-sm text-green-700/80 mt-1">
                     Checked in at {formatTime(current.checkInAt)} · {formatDuration(current.checkInAt)} so far
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-2xl font-black text-[#2d1f0e]" style={{ fontFamily: "Georgia, serif" }}>Not checked in</p>
-                  <p className="text-sm text-[#a89070] mt-1">Scan the door QR code to check in.</p>
+                  <p className="text-2xl font-bold text-[#2d1f0e]" style={{ fontFamily: "var(--font-serif)" }}>Not checked in</p>
+                  <p className="text-sm text-[#7a6650] mt-1">Scan the door QR code to check in.</p>
                 </>
               )}
             </div>
             {cameraReady && (
               <button
                 onClick={() => setScanning(true)}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-extrabold tracking-[0.15em] uppercase shadow-lg shadow-orange-500/25"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-semibold tracking-[0.14em] uppercase shadow-lg shadow-orange-500/25"
               >
                 <ScanLine className="w-4 h-4" />
                 {current ? "Scan to check out" : "Scan to check in"}
@@ -83,8 +83,8 @@ const LibraryCheckIn = () => {
             )}
           </div>
           {!cameraReady && (
-            <div className="mt-5 flex items-start gap-3 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] p-4 text-[12px] text-[#a89070]">
-              <Smartphone className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
+            <div className="mt-5 flex items-start gap-3 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] p-4 text-[13px] text-[#7a6650]">
+              <Smartphone className="w-4 h-4 text-orange-700 shrink-0 mt-0.5" />
               <span>
                 Open your phone's camera and point it at the QR code on the library door, then tap the link it shows.
                 {" "}(Scanning inside the app needs a secure https:// address.)
@@ -96,12 +96,12 @@ const LibraryCheckIn = () => {
         {/* Library open / closed */}
         <div className="rounded-2xl p-6 bg-white border-[1.5px] border-[#e8ddd0]">
           <div className="flex items-center gap-2 mb-3">
-            {status.open ? <DoorOpen className="w-5 h-5 text-green-600" /> : <DoorClosed className="w-5 h-5 text-red-500" />}
-            <span className={`text-sm font-extrabold ${status.open ? "text-green-700" : "text-red-600"}`}>
+            {status.open ? <DoorOpen className="w-5 h-5 text-green-600" /> : <DoorClosed className="w-5 h-5 text-red-700" />}
+            <span className={`text-sm font-bold ${status.open ? "text-green-700" : "text-red-700"}`}>
               {status.open ? "Open now" : "Closed now"}
             </span>
           </div>
-          <p className="text-[12px] text-[#a89070] mb-4">
+          <p className="text-[13px] text-[#7a6650] mb-4">
             {status.holiday
               ? `Holiday today: ${status.holiday.reason}`
               : status.closedEarly
@@ -110,7 +110,7 @@ const LibraryCheckIn = () => {
               ? `Today: ${hoursText(status.hours, " to ")}`
               : "Closed today"}
           </p>
-          <ul className="space-y-1 text-[11px]">
+          <ul className="space-y-1 text-[12px]">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <HoursRow key={d} day={d} hours={status.schedule[d]} />
             ))}
@@ -120,12 +120,12 @@ const LibraryCheckIn = () => {
 
       {holidays.length > 0 && (
         <div className="rounded-2xl p-5 bg-white border-[1.5px] border-[#e8ddd0] mb-6">
-          <p className="flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase text-[#a89070] mb-3">
+          <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650] mb-3">
             <CalendarOff className="w-3.5 h-3.5" /> Upcoming holidays
           </p>
           <div className="flex flex-wrap gap-2">
             {holidays.map((h) => (
-              <span key={h.id} className="px-3 py-1.5 rounded-lg bg-red-50 border border-red-100 text-[11px] text-red-700">
+              <span key={h.id} className="px-3 py-1.5 rounded-lg bg-red-50 border border-red-100 text-[12px] text-red-700">
                 <b>{formatDate(h.date)}</b> · {h.reason}
               </span>
             ))}
@@ -135,15 +135,15 @@ const LibraryCheckIn = () => {
 
       {/* History */}
       <div className="rounded-2xl bg-white border-[1.5px] border-[#e8ddd0] overflow-hidden">
-        <p className="flex items-center gap-2 px-5 py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-[#a89070] border-b border-[#e8ddd0]">
+        <p className="flex items-center gap-2 px-5 py-4 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650] border-b border-[#e8ddd0]">
           <Clock className="w-3.5 h-3.5" /> My recent visits
         </p>
         {visits.length === 0 ? (
-          <p className="p-8 text-center text-[12px] text-[#a89070]">No visits yet.</p>
+          <p className="p-8 text-center text-[13px] text-[#7a6650]">No visits yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <thead className="bg-[#f5ede0] text-[8px] font-extrabold tracking-[0.22em] uppercase text-[#c4a882]">
+            <table className="w-full text-[13px]">
+              <thead className="bg-[#f5ede0] text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]">
                 <tr>
                   {["Date", "Check-in", "Check-out", "Time inside", "Checked out"].map((h) => (
                     <th key={h} className="text-left px-5 py-3 whitespace-nowrap">{h}</th>
@@ -158,8 +158,8 @@ const LibraryCheckIn = () => {
                       <span className="inline-flex items-center gap-1"><LogIn className="w-3 h-3 text-green-600" />{formatTime(v.checkInAt)}</span>
                     </td>
                     <td className="px-5 py-3 whitespace-nowrap text-[#2d1f0e]">{v.checkOutAt ? formatTime(v.checkOutAt) : <span className="text-green-600 font-bold">Inside</span>}</td>
-                    <td className="px-5 py-3 whitespace-nowrap text-[#a89070]">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
-                    <td className="px-5 py-3 whitespace-nowrap text-[#a89070]">{v.checkOutMethod ? METHOD_LABEL[v.checkOutMethod] : "—"}</td>
+                    <td className="px-5 py-3 whitespace-nowrap text-[#7a6650]">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
+                    <td className="px-5 py-3 whitespace-nowrap text-[#7a6650]">{v.checkOutMethod ? METHOD_LABEL[v.checkOutMethod] : "—"}</td>
                   </tr>
                 ))}
               </tbody>

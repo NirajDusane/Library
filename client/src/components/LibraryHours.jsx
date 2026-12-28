@@ -5,7 +5,7 @@ import { Clock, Pencil, X } from "lucide-react";
 import { DAY_NAMES, WEEK, errorMessage, updateHours } from "../api/library";
 import HoursRow from "./HoursRow";
 
-const TIME_INPUT = "h-9 px-2 rounded-lg bg-[#faf6f0] border border-[#e8ddd0] text-[12px] text-[#2d1f0e] outline-none focus:border-orange-400";
+const TIME_INPUT = "h-9 px-2 rounded-lg bg-[#faf6f0] border border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400";
 const rowError = ({ isOpen, open, close }) => {
   if (!isOpen) return "";
   if (!open || !close) return "Enter both times";
@@ -53,12 +53,12 @@ const HoursEditor = ({ schedule, onClose, onSaved }) => {
     >
       <form onSubmit={save} className="p-5" noValidate>
         <div className="flex items-center justify-between gap-3 mb-1">
-          <h2 className="m-0 text-base font-extrabold text-[#2d1f0e]" style={{ fontFamily: "Georgia, serif" }}>Opening hours</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-[#a89070] hover:text-[#2d1f0e]">
+          <h2 className="m-0 text-[length:var(--fs-h3)] font-bold text-[#2d1f0e]" style={{ fontFamily: "var(--font-serif)" }}>Opening hours</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-[#7a6650] hover:text-[#2d1f0e]">
             <X className="w-5 h-5" />
           </button>
         </div>
-        <p className="mt-0 mb-4 text-[11px] text-[#a89070]">
+        <p className="mt-0 mb-4 text-[12px] text-[#7a6650]">
           Untick a day to close it. Students still inside after the new closing time are checked out when you save.
         </p>
 
@@ -66,32 +66,32 @@ const HoursEditor = ({ schedule, onClose, onSaved }) => {
           {days.map((row) => (
             <li key={row.day}>
               <div className="flex flex-wrap items-center gap-2 min-h-9">
-                <label className="flex items-center gap-2 w-28 text-[12px] font-bold text-[#2d1f0e] cursor-pointer">
+                <label className="flex items-center gap-2 w-28 text-[13px] font-semibold text-[#2d1f0e] cursor-pointer">
                   <input type="checkbox" checked={row.isOpen} onChange={(e) => change(row.day, { isOpen: e.target.checked })} className="w-4 h-4 accent-orange-500" />
                   {DAY_NAMES[row.day]}
                 </label>
                 {row.isOpen ? (
                   <div className="flex items-center gap-2">
                     <input type="time" value={row.open} onChange={(e) => change(row.day, { open: e.target.value })} aria-label={`${DAY_NAMES[row.day]} opens`} className={TIME_INPUT} />
-                    <span className="text-[11px] text-[#a89070]">to</span>
+                    <span className="text-[12px] text-[#7a6650]">to</span>
                     <input type="time" value={row.close} onChange={(e) => change(row.day, { close: e.target.value })} aria-label={`${DAY_NAMES[row.day]} closes`} className={TIME_INPUT} />
                   </div>
                 ) : (
-                  <span className="text-[12px] font-semibold text-red-500">Closed</span>
+                  <span className="text-[13px] font-semibold text-red-700">Closed</span>
                 )}
               </div>
-              {rowError(row) && <p className="m-0 mt-1 text-[11px] text-red-600">{rowError(row)}</p>}
+              {rowError(row) && <p className="m-0 mt-1 text-[12px] text-red-700">{rowError(row)}</p>}
             </li>
           ))}
         </ul>
 
-        {error && <p className="mt-3 mb-0 text-[12px] font-bold text-red-600" role="alert">{error}</p>}
+        {error && <p className="mt-3 mb-0 text-[13px] font-semibold text-red-700" role="alert">{error}</p>}
 
         <div className="flex justify-end gap-2 mt-5">
-          <button type="button" onClick={onClose} className="h-10 px-4 rounded-xl border border-[#e8ddd0] text-[12px] font-bold text-[#a89070]">
+          <button type="button" onClick={onClose} className="h-10 px-4 rounded-xl border border-[#e8ddd0] text-[13px] font-normal text-[#7a6650]">
             Cancel
           </button>
-          <button type="submit" disabled={saving || invalid} className="h-10 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white text-[12px] font-bold">
+          <button type="submit" disabled={saving || invalid} className="h-10 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white text-[13px] font-semibold">
             {saving ? "Saving…" : "Save hours"}
           </button>
         </div>
@@ -106,14 +106,14 @@ const LibraryHours = ({ schedule, onSaved }) => {
   return (
     <div className="rounded-2xl bg-white border-[1.5px] border-[#e8ddd0] p-5">
       <div className="flex items-center justify-between gap-2 mb-4">
-        <p className="m-0 flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase text-[#a89070]">
+        <h2 className="m-0 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]">
           <Clock className="w-3.5 h-3.5" /> Opening hours
-        </p>
-        <button type="button" onClick={() => setEditing(true)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e8ddd0] text-[11px] font-bold text-[#2d1f0e] hover:border-orange-400">
+        </h2>
+        <button type="button" onClick={() => setEditing(true)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e8ddd0] text-[12px] font-semibold text-[#2d1f0e] hover:border-orange-400">
           <Pencil className="w-3 h-3" /> Edit
         </button>
       </div>
-      <ul className="m-0 p-0 list-none space-y-1 text-[11px]">
+      <ul className="m-0 p-0 list-none space-y-1 text-[12px]">
         {WEEK.map((day) => (
           <HoursRow key={day} day={day} hours={schedule[day]} />
         ))}

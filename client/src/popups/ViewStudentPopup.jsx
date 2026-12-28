@@ -37,12 +37,12 @@ const ViewStudentPopup = ({ studentId, onClose }) => {
   return (
     <Modal title="Student Details" icon={<User className="w-6 h-6" />} onClose={onClose}>
       {!student ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : (
         <dl className="divide-y divide-gray-100">
           {rows.map(([label, value]) => (
             <div key={label} className="grid grid-cols-3 gap-3 py-2.5">
-              <dt className="text-[10px] uppercase tracking-[0.18em] text-gray-400 font-bold pt-0.5">{label}</dt>
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-gray-400 font-semibold pt-0.5">{label}</dt>
               <dd className="col-span-2 text-sm text-gray-900 break-words">{value || "—"}</dd>
             </div>
           ))}

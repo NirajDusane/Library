@@ -9,11 +9,11 @@ import Brand from "../components/Brand";
 const inputClass =
   "w-full bg-white border border-gray-200 rounded-2xl pl-11 pr-12 py-3.5 text-[14px] text-gray-900 placeholder-gray-300 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 transition-all";
 const buttonClass =
-  "group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.2em] font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10";
+  "group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.14em] font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10";
 
 const PasswordField = ({ label, value, onChange, show }) => (
   <label className="block">
-    <span className="block text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-2">{label}</span>
+    <span className="block text-[11px] uppercase tracking-[0.14em] text-gray-500 font-semibold mb-2">{label}</span>
     <span className="relative block">
       <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
       <input
@@ -55,7 +55,7 @@ const SetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] flex flex-col" style={{ fontFamily: "'Georgia', serif" }}>
+    <div className="min-h-screen bg-[#fafaf8] flex flex-col">
       <div className="flex items-center gap-2 p-6 border-b border-gray-100">
         <Brand size={40} />
       </div>
@@ -65,8 +65,8 @@ const SetPassword = () => {
           {done ? (
             <div>
               <CheckCircle2 className="w-10 h-10 text-green-600 mb-4" />
-              <h1 className="text-[32px] text-gray-900 leading-tight mb-2 font-normal">Password created</h1>
-              <p className="text-gray-500 text-[13px] mb-8">
+              <h1 className="font-serif text-[length:var(--fs-auth)] text-gray-900 leading-tight mb-2 font-normal">Password created</h1>
+              <p className="text-gray-500 text-[14px] mb-8">
                 Your account is ready. Sign in with your email address and new password.
               </p>
               <Link to="/login" className={buttonClass}>
@@ -75,8 +75,8 @@ const SetPassword = () => {
             </div>
           ) : (
             <>
-              <h1 className="text-[32px] text-gray-900 leading-tight mb-2 font-normal">Create your password</h1>
-              <p className="text-gray-500 text-[13px] mb-8">
+              <h1 className="font-serif text-[length:var(--fs-auth)] text-gray-900 leading-tight mb-2 font-normal">Create your password</h1>
+              <p className="text-gray-500 text-[14px] mb-8">
                 Welcome to the college library. Choose a password of 6 to 20 characters.
               </p>
               <form onSubmit={submit} className="space-y-4">
@@ -85,7 +85,7 @@ const SetPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShow((s) => !s)}
-                  className="flex items-center gap-2 text-[12px] text-gray-500 hover:text-gray-800"
+                  className="flex items-center gap-2 text-[13px] text-gray-500 hover:text-gray-800"
                 >
                   {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   {show ? "Hide passwords" : "Show passwords"}
@@ -98,9 +98,9 @@ const SetPassword = () => {
                   )}
                 </button>
               </form>
-              <p className="text-[12px] text-gray-400 mt-6">
+              <p className="text-[13px] text-gray-500 mt-6">
                 Link not working? Ask the library to send it again, or use{" "}
-                <Link to="/password/forgot" className="text-orange-500 font-semibold">Forgot password</Link>.
+                <Link to="/password/forgot" className="text-orange-700 font-semibold">Forgot password</Link>.
               </p>
             </>
           )}

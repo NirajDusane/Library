@@ -15,7 +15,7 @@ import {
   formatDate,
 } from "../constants/studentFields";
 
-const labelClass = "block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1";
+const labelClass = "block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1";
 const valueClass = "m-0 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 font-semibold break-words";
 const inputClass =
   "w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 disabled:bg-gray-100 disabled:text-gray-500";
@@ -52,7 +52,7 @@ const RequestNotice = ({ request }) => {
   }
   if (openedAt - new Date(request.reviewedAt).getTime() > RECENT_MS) return null;
   return (
-    <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-xs font-bold text-green-800">
+    <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-xs font-semibold text-green-800">
       Your last change request was approved.
     </div>
   );

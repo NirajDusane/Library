@@ -18,7 +18,7 @@ const ReturnBookPopup = ({ borrowId, email }) => {
 
         {/* Header */}
         <div className="flex justify-between items-center bg-black text-white px-6 py-4 rounded-t-2xl">
-          <h2 className="text-white text-lg font-bold">Return Book</h2>
+          <h2 className="font-serif text-white text-[length:var(--fs-h2)] font-bold">Return Book</h2>
           <button
             onClick={() => dispatch(toggleReturnBookPopup())}
             className="text-white text-2xl leading-none hover:text-orange-400 transition-colors"
@@ -30,7 +30,7 @@ const ReturnBookPopup = ({ borrowId, email }) => {
         {/* Form */}
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">
+            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">
               User Email
             </label>
             <input

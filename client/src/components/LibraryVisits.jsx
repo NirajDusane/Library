@@ -12,17 +12,45 @@ import useDebouncedValue from "../hooks/useDebouncedValue";
 import LibraryHours from "./LibraryHours";
 
 const METHOD_BADGE = {
-  scan: { label: "Scanned", cls: "bg-[#f5ede0] text-[#a89070] border-[#e8ddd0]" },
+  scan: { label: "Scanned", cls: "bg-[#f5ede0] text-[#7a6650] border-[#e8ddd0]" },
   auto: { label: "Auto", cls: "bg-amber-50 text-amber-700 border-amber-200" },
   admin: { label: "By admin", cls: "bg-[#1a1612] text-white border-[#1a1612]" },
 };
 
 const card = "rounded-2xl bg-white border-[1.5px] border-[#e8ddd0]";
-const label = "text-[10px] font-bold tracking-[0.2em] uppercase text-[#a89070]";
+const label = "text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]";
+
+// Canvas text does not wait for web fonts: it would draw with a fallback font if Figtree
+// (or Gelasio, the Georgia stand-in on devices without Georgia) were still downloading.
+const POSTER_FONT_SAMPLE = "P C M C S   L I B R A R Y Library Check-in / Check-out Scan with your phone Library hours Mon to Sat 10:00 AM 5:00 PM Not checked out by closing time? You are checked out automatically.";
+
+// True when the device has this font installed (its width differs from every generic fallback)
+const hasSystemFont = (name) => {
+  const ctx = document.createElement("canvas").getContext("2d");
+  const width = (stack) => {
+    ctx.font = `72px ${stack}`;
+    return ctx.measureText("mmmmmmmmmmlliWQ0123").width;
+  };
+  return ["monospace", "serif", "sans-serif"].some((base) => width(`"${name}", ${base}`) !== width(base));
+};
+
+const loadPosterFonts = async () => {
+  if (!document.fonts) return;
+  const wanted = ["700 34px Figtree", "400 26px Figtree"];
+  // Gelasio only stands in for Georgia, so skip it where Georgia exists
+  if (!hasSystemFont("Georgia")) wanted.push("700 40px Gelasio", "400 32px Gelasio");
+  try {
+    await Promise.all(wanted.map((font) => document.fonts.load(font, POSTER_FONT_SAMPLE)));
+    await document.fonts.ready;
+  } catch {
+    // The stack still ends in system fonts, so the poster is drawn either way
+  }
+};
 
 // A4 poster (150 dpi) with the QR, title and opening hours. Download and Print
 // both use this image, so the file and the printout look the same.
 const buildPoster = async (link, schedule) => {
+  await loadPosterFonts();
   const W = 1240;
   const H = 1754;
   const canvas = document.createElement("canvas");
@@ -37,16 +65,16 @@ const buildPoster = async (link, schedule) => {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#f97316";
-  ctx.font = "bold 34px system-ui, sans-serif";
+  ctx.fillStyle = "#c2410c";
+  ctx.font = "bold 34px Figtree, system-ui, sans-serif";
   ctx.fillText("P C M C S   L I B R A R Y", W / 2, 150);
 
   ctx.fillStyle = "#2d1f0e";
-  ctx.font = "bold 76px Georgia, serif";
+  ctx.font = "bold 76px Georgia, Gelasio, serif";
   ctx.fillText("Library Check-in / Check-out", W / 2, 260);
 
   ctx.fillStyle = "#555555";
-  ctx.font = "36px Georgia, serif";
+  ctx.font = "36px Georgia, Gelasio, serif";
   ctx.fillText("Scan with your phone when you enter and when you leave", W / 2, 330);
 
   const qrSize = 860;
@@ -60,10 +88,10 @@ const buildPoster = async (link, schedule) => {
   ctx.drawImage(qr, qrX, qrY, qrSize, qrSize);
 
   ctx.fillStyle = "#2d1f0e";
-  ctx.font = "bold 40px Georgia, serif";
+  ctx.font = "bold 40px Georgia, Gelasio, serif";
   ctx.fillText("Library hours", W / 2, 1400);
   ctx.fillStyle = "#555555";
-  ctx.font = "32px Georgia, serif";
+  ctx.font = "32px Georgia, Gelasio, serif";
   const open = groupHours(schedule)
     .filter((group) => group.text)
     .map((group) => `${dayRange(group, true)} ${group.text.replace(" – ", " to ")}`);
@@ -74,8 +102,8 @@ const buildPoster = async (link, schedule) => {
   lines.push(closedText(schedule));
   lines.forEach((line, i) => ctx.fillText(line, W / 2, 1452 + i * 44, W - 80));
 
-  ctx.fillStyle = "#a89070";
-  ctx.font = "26px system-ui, sans-serif";
+  ctx.fillStyle = "#7a6650";
+  ctx.font = "26px Figtree, system-ui, sans-serif";
   ctx.fillText("Not checked out by closing time? You are checked out automatically.", W / 2, 1706);
 
   return canvas.toDataURL("image/png");
@@ -142,15 +170,15 @@ const DoorQr = ({ schedule }) => {
 
   return (
     <div className={`${card} p-5`}>
-      <p className={`${label} flex items-center gap-2 mb-4`}><QrCode className="w-3.5 h-3.5" /> Door QR code</p>
+      <h2 className={`${label} flex items-center gap-2 mb-4`}><QrCode className="w-3.5 h-3.5" /> Door QR code</h2>
       {image ? (
         <img src={image} alt="Library door QR code" className="w-48 h-48 mx-auto rounded-xl border border-[#e8ddd0]" />
       ) : (
         <div className="w-48 h-48 mx-auto rounded-xl bg-[#f5ede0] animate-pulse" />
       )}
-      <p className="text-[10px] text-[#c4a882] text-center break-all mt-3">{url}</p>
+      <p className="text-[12px] text-[#7a6650] text-center break-all mt-3">{url}</p>
       {url.includes("localhost") && (
-        <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+        <p className="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
           This QR points to localhost, which phones cannot open. Open this page from the address phones use (for example your computer's Wi-Fi IP) before printing.
         </p>
       )}
@@ -158,22 +186,22 @@ const DoorQr = ({ schedule }) => {
         <a
           href={poster || undefined}
           download="pcmcs-library-qr.png"
-          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[11px] font-bold text-[#2d1f0e] hover:bg-[#faf6f0]"
+          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[12px] font-semibold text-[#2d1f0e] hover:bg-[#faf6f0]"
         >
           <Download className="w-3.5 h-3.5" /> Download
         </a>
         <button
           onClick={print}
           disabled={!poster}
-          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[11px] font-bold text-[#2d1f0e] hover:bg-[#faf6f0]"
+          className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e8ddd0] text-[12px] font-semibold text-[#2d1f0e] hover:bg-[#faf6f0]"
         >
           <Printer className="w-3.5 h-3.5" /> Print
         </button>
       </div>
       <button
         onClick={() => (confirming ? rotate() : setConfirming(true))}
-        className={`w-full mt-2 py-2.5 rounded-xl text-[11px] font-bold transition-colors ${
-          confirming ? "bg-red-600 text-white" : "bg-[#faf6f0] text-[#a89070] hover:text-[#2d1f0e]"
+        className={`w-full mt-2 py-2.5 rounded-xl text-[12px] font-normal transition-colors ${
+          confirming ? "bg-red-600 text-white" : "bg-[#faf6f0] text-[#7a6650] hover:text-[#2d1f0e]"
         }`}
       >
         {confirming ? "Click again: the printed QR will stop working" : "Create new QR code"}
@@ -234,7 +262,7 @@ const Holidays = () => {
           min={todayIST()}
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[12px] text-[#2d1f0e] outline-none focus:border-orange-400"
+          className="w-full px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
         />
         <div className="flex gap-2">
           <input
@@ -244,7 +272,7 @@ const Holidays = () => {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason, e.g. Diwali"
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[12px] text-[#2d1f0e] outline-none focus:border-orange-400"
+            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
           />
           <button
             type="submit"
@@ -257,16 +285,16 @@ const Holidays = () => {
         </div>
       </form>
       {holidays.length === 0 ? (
-        <p className="text-[11px] text-[#c4a882] text-center py-2">No upcoming holidays.</p>
+        <p className="text-[12px] text-[#7a6650] text-center py-2">No upcoming holidays.</p>
       ) : (
         <ul className="space-y-1.5">
           {holidays.map((h) => (
-            <li key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf6f0] text-[11px]">
+            <li key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#faf6f0] text-[12px]">
               <span className="min-w-0">
                 <b className="text-[#2d1f0e]">{formatDate(h.date)}</b>
-                <span className="text-[#a89070]"> · {h.reason}</span>
+                <span className="text-[#7a6650]"> · {h.reason}</span>
               </span>
-              <button onClick={() => remove(h.id)} aria-label={`Remove ${h.reason}`} className="text-[#c4a882] hover:text-red-600 shrink-0">
+              <button onClick={() => remove(h.id)} aria-label={`Remove ${h.reason}`} className="text-[#7a6650] hover:text-red-700 shrink-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </li>
@@ -361,12 +389,12 @@ const LibraryVisits = () => {
   const insideOnDate = visits.filter((v) => v.inside).length;
 
   return (
-    <main className="p-7 pb-10 min-h-full bg-[#faf6f0]" style={{ fontFamily: "system-ui, sans-serif" }}>
+    <main className="p-7 pb-10 min-h-full bg-[#faf6f0]" style={{ fontFamily: "var(--font-sans)" }}>
       <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
         <div>
-          <p className="text-[9px] font-extrabold tracking-[0.28em] uppercase text-orange-500 mb-1.5">Management</p>
-          <h1 className="text-[22px] font-black text-[#2d1f0e] m-0" style={{ fontFamily: "Georgia, serif" }}>Library Visits</h1>
-          <p className="text-[11px] text-[#a89070] mt-1">QR check-ins and check-outs. Students still inside are checked out automatically at closing time.</p>
+          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-orange-700 mb-1.5">Management</p>
+          <h1 className="text-[length:var(--fs-h1)] font-bold text-[#2d1f0e] m-0" style={{ fontFamily: "var(--font-serif)" }}>Library Visits</h1>
+          <p className="text-[12px] text-[#7a6650] mt-1">QR check-ins and check-outs. Students still inside are checked out automatically at closing time.</p>
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -374,9 +402,9 @@ const LibraryVisits = () => {
             value={shownDate}
             max={today}
             onChange={(e) => e.target.value && setDate(e.target.value === today ? "" : e.target.value)}
-            className="px-3 py-2 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[12px] text-[#2d1f0e] outline-none focus:border-orange-400"
+            className="px-3 py-2 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[13px] text-[#2d1f0e] outline-none focus:border-orange-400"
           />
-          <button onClick={refresh} aria-label="Refresh" className="p-2.5 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[#a89070] hover:text-orange-500">
+          <button onClick={refresh} aria-label="Refresh" className="p-2.5 rounded-xl bg-white border-[1.5px] border-[#e8ddd0] text-[#7a6650] hover:text-orange-700">
             <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
           </button>
         </div>
@@ -385,9 +413,9 @@ const LibraryVisits = () => {
       {/* Summary chips */}
       <div className="flex flex-wrap gap-2.5 mb-6">
         {status && (
-          <div className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border-[1.5px] ${status.open ? "bg-green-50 border-green-200 text-green-700" : "bg-red-50 border-red-200 text-red-600"}`}>
+          <div className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border-[1.5px] ${status.open ? "bg-green-50 border-green-200 text-green-700" : "bg-red-50 border-red-200 text-red-700"}`}>
             {status.open ? <DoorOpen className="w-4 h-4" /> : <DoorClosed className="w-4 h-4" />}
-            <span className="text-[11px] font-extrabold">
+            <span className="text-[12px] font-semibold">
               {status.open ? "Open" : "Closed"}
               <span className="font-semibold opacity-70">
                 {" · "}
@@ -413,8 +441,8 @@ const LibraryVisits = () => {
                 c.dark ? "bg-[#1a1612] border-[#1a1612]" : "bg-white border-[#e8ddd0]"
               } ${active ? "ring-2 ring-orange-500 ring-offset-2 ring-offset-[#faf6f0]" : ""}`}
             >
-              <span className={`text-base font-black ${c.dark ? "text-white" : "text-[#2d1f0e]"}`} style={{ fontFamily: "Georgia, serif" }}>{c.value}</span>
-              <span className={`text-[9px] font-bold tracking-[0.15em] uppercase ${c.dark ? "text-white/60" : "text-[#a89070]"}`}>{c.label}</span>
+              <span className={`text-base font-bold ${c.dark ? "text-white" : "text-[#2d1f0e]"}`} style={{ fontFamily: "var(--font-serif)" }}>{c.value}</span>
+              <span className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${c.dark ? "text-white/60" : "text-[#7a6650]"}`}>{c.label}</span>
             </button>
           );
         })}
@@ -435,29 +463,29 @@ const LibraryVisits = () => {
                 <button
                   key={key}
                   onClick={() => setFilter(key)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${filter === key ? "bg-white text-[#2d1f0e] shadow-sm" : "text-[#a89070] hover:text-[#2d1f0e]"}`}
+                  className={`px-3 py-1.5 rounded-lg text-[12px] font-normal transition-colors ${filter === key ? "bg-white text-[#2d1f0e] shadow-sm" : "text-[#7a6650] hover:text-[#2d1f0e]"}`}
                 >
                   {text}
                 </button>
               ))}
             </div>
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#faf6f0] border border-[#e8ddd0] min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#c4a882]" />
+              <Search className="w-3.5 h-3.5 text-[#7a6650]" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Name, lib no, course…"
-                className="flex-1 bg-transparent outline-none text-[12px] text-[#2d1f0e]"
+                className="flex-1 bg-transparent outline-none text-[13px] text-[#2d1f0e]"
               />
               {query && (
-                <button onClick={() => setQuery("")} aria-label="Clear search" className="text-[#c4a882]"><X className="w-3.5 h-3.5" /></button>
+                <button onClick={() => setQuery("")} aria-label="Clear search" className="text-[#7a6650]"><X className="w-3.5 h-3.5" /></button>
               )}
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <thead className="bg-[#f5ede0] text-[8px] font-extrabold tracking-[0.22em] uppercase text-[#c4a882]">
+            <table className="w-full text-[13px]">
+              <thead className="bg-[#f5ede0] text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7a6650]">
                 <tr>
                   {(filter === "students"
                     ? ["Student", "Lib No", "Course", "Visits", "First in", "Last out", "Total time"]
@@ -471,7 +499,7 @@ const LibraryVisits = () => {
                 {!data ? (
                   <tr><td colSpan={7} className="py-14 text-center"><div className="w-6 h-6 mx-auto border-2 border-[#e8ddd0] border-t-orange-500 rounded-full animate-spin" /></td></tr>
                 ) : rowCount === 0 ? (
-                  <tr><td colSpan={7} className="py-14 text-center text-[12px] text-[#a89070]">
+                  <tr><td colSpan={7} className="py-14 text-center text-[13px] text-[#7a6650]">
                     {filter === "inside"
                       ? "Nobody is inside right now"
                       : visits.length
@@ -482,16 +510,16 @@ const LibraryVisits = () => {
                   studentRows.map((r) => (
                     <tr key={r.user.id} className="border-t border-[#e8ddd0] hover:bg-[#faf6f0]">
                       <td className="px-4 py-3">
-                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "Georgia, serif" }}>{r.user.name}</p>
-                        <p className="text-[10px] text-[#c4a882]">{r.user.email}</p>
+                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{r.user.name}</p>
+                        <p className="text-[12px] text-[#7a6650]">{r.user.email}</p>
                       </td>
                       <td className="px-4 py-3 font-bold text-[#2d1f0e] whitespace-nowrap">{r.user.libraryNo || "—"}</td>
-                      <td className="px-4 py-3 text-[#a89070] whitespace-nowrap">{r.user.course ? `${r.user.course} · ${r.user.className}` : "—"}</td>
+                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{r.user.course ? `${r.user.course} · ${r.user.className}` : "—"}</td>
                       <td className="px-4 py-3 font-bold text-[#2d1f0e]">{r.count}</td>
                       <td className="px-4 py-3 text-[#2d1f0e] whitespace-nowrap">{formatTime(r.firstIn)}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {r.inside ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[9px] font-extrabold tracking-[0.12em] uppercase">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[11px] font-semibold tracking-[0.1em] uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Inside
                           </span>
                         ) : (
@@ -505,32 +533,32 @@ const LibraryVisits = () => {
                   shown.map((v) => (
                     <tr key={v.id} className="border-t border-[#e8ddd0] hover:bg-[#faf6f0]">
                       <td className="px-4 py-3">
-                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "Georgia, serif" }}>{v.user.name}</p>
-                        <p className="text-[10px] text-[#c4a882]">{v.user.email}</p>
+                        <p className="font-bold text-[#2d1f0e] whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{v.user.name}</p>
+                        <p className="text-[12px] text-[#7a6650]">{v.user.email}</p>
                       </td>
                       <td className="px-4 py-3 font-bold text-[#2d1f0e] whitespace-nowrap">{v.user.libraryNo || "—"}</td>
-                      <td className="px-4 py-3 text-[#a89070] whitespace-nowrap">{v.user.course ? `${v.user.course} · ${v.user.className}` : "—"}</td>
+                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{v.user.course ? `${v.user.course} · ${v.user.className}` : "—"}</td>
                       <td className="px-4 py-3 text-[#2d1f0e] whitespace-nowrap">{formatTime(v.checkInAt)}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {v.inside ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[9px] font-extrabold tracking-[0.12em] uppercase">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-[11px] font-semibold tracking-[0.1em] uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Inside
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-2">
                             <span className="text-[#2d1f0e]">{formatTime(v.checkOutAt)}</span>
-                            <span className={`px-2 py-0.5 rounded-md border text-[9px] font-bold ${METHOD_BADGE[v.checkOutMethod]?.cls}`}>
+                            <span className={`px-2 py-0.5 rounded-md border text-[12px] font-semibold ${METHOD_BADGE[v.checkOutMethod]?.cls}`}>
                               {METHOD_BADGE[v.checkOutMethod]?.label}
                             </span>
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-[#a89070] whitespace-nowrap">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
+                      <td className="px-4 py-3 text-[#7a6650] whitespace-nowrap">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
                       <td className="px-4 py-3 text-right">
                         {v.inside && (
                           <button
                             onClick={() => checkout(v)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e8ddd0] text-[10px] font-bold text-[#a89070] hover:text-red-600 hover:border-red-200 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e8ddd0] text-[12px] font-normal text-[#7a6650] hover:text-red-700 hover:border-red-200 whitespace-nowrap"
                           >
                             <LogOut className="w-3 h-3" /> Check out
                           </button>

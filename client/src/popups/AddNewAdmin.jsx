@@ -47,10 +47,10 @@ const AddNewAdmin = () => {
         <div className="p-8">
           <header className="flex justify-between items-center mb-8">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-orange-100 rounded-xl text-orange-600">
+              <div className="p-2 bg-orange-100 rounded-xl text-orange-700">
                 <KeyIcon className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 tracking-tight">Add New Admin</h3>
+              <h3 className="font-serif text-[length:var(--fs-h2)] font-bold text-gray-900">Add New Admin</h3>
             </div>
             {/* Fixed: Added () to call the dispatch action */}
             <button 
@@ -75,12 +75,12 @@ const AddNewAdmin = () => {
                   <input type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
                 </label>
               </div>
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Profile Picture (optional)</p>
+              <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-[0.1em]">Profile Picture (optional)</p>
             </div>
 
             {/* Form Fields */}
             <div className="relative group">
-               <UserPlus className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+               <UserPlus className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-700 transition-colors" />
                <input 
                 type="text" placeholder="Full Name" value={name} 
                 onChange={(e) => setName(e.target.value)}
@@ -90,7 +90,7 @@ const AddNewAdmin = () => {
             </div>
 
             <div className="relative group">
-               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-700 transition-colors" />
                <input 
                 type="email" placeholder="Email Address" value={email} 
                 onChange={(e) => setEmail(e.target.value)}
@@ -100,7 +100,7 @@ const AddNewAdmin = () => {
             </div>
 
             <div className="relative group">
-               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-700 transition-colors" />
                <input 
                 type="password" placeholder="Password (min 6 characters)" value={password} minLength={6}
                 onChange={(e) => setPassword(e.target.value)}
@@ -112,7 +112,7 @@ const AddNewAdmin = () => {
             <button 
               type="submit" 
               disabled={adding}
-              className="w-full py-4 bg-black text-white rounded-2xl font-bold uppercase text-xs tracking-[0.2em] hover:bg-orange-600 transition-all shadow-lg shadow-black/10 active:scale-[0.98] disabled:bg-gray-300"
+              className="w-full py-4 bg-black text-white rounded-2xl font-semibold uppercase text-xs tracking-[0.14em] hover:bg-orange-600 transition-all shadow-lg shadow-black/10 active:scale-[0.98] disabled:bg-gray-300"
             >
               {adding ? "Adding..." : "Add Admin"}
             </button>

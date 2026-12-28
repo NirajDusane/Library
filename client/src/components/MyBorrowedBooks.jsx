@@ -13,8 +13,8 @@ const C = {
   orange: "#f97316",
   orangeDeep: "#ea580c",
   textPrimary: "#2d1f0e",
-  textMuted: "#a89070",
-  textFaint: "#c4a882",
+  textMuted: "#7a6650",
+  textFaint: "#7a6650",
   dark: "#1a1612",
   green: "#22c55e",
 };
@@ -63,7 +63,7 @@ const MyBorrowedBooks = () => {
           minHeight: "100vh",
           background: C.bg,
           padding: "28px 28px 40px",
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: "var(--font-sans)",
           boxSizing: "border-box",
         }}
       >
@@ -78,11 +78,11 @@ const MyBorrowedBooks = () => {
         >
           <p
             style={{
-              fontSize: 9,
-              fontWeight: 800,
-              letterSpacing: "0.28em",
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: C.orange,
+              color: "#c2410c",
               margin: "0 0 6px",
             }}
           >
@@ -90,17 +90,17 @@ const MyBorrowedBooks = () => {
           </p>
           <h1
             style={{
-              fontSize: 22,
-              fontWeight: 900,
+              fontSize: "var(--fs-h1)",
+              fontWeight: 700,
               color: C.textPrimary,
-              fontFamily: "Georgia, serif",
+              fontFamily: "var(--font-serif)",
               margin: 0,
-              letterSpacing: "-0.02em",
+              letterSpacing: "-0.01em",
             }}
           >
             My Borrowed Books
           </h1>
-          <p style={{ fontSize: 11, color: C.textMuted, margin: "5px 0 0" }}>
+          <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
             Track your current and past borrowing activity
           </p>
         </div>
@@ -123,10 +123,10 @@ const MyBorrowedBooks = () => {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {[
               { label: "Total", value: myBorrows.length, color: C.textPrimary, bg: C.bgCard },
-              { label: "Active", value: activeBooks.length, color: C.orange, bg: "#fff7ed", border: "rgba(249,115,22,0.2)" },
+              { label: "Active", value: activeBooks.length, color: "#c2410c", bg: "#fff7ed", border: "rgba(249,115,22,0.2)" },
               { label: "Returned", value: returnedBooks.length, color: "#15803d", bg: "#f0fdf4", border: "#bbf7d0" },
               ...(overdueBooks.length > 0
-                ? [{ label: "Overdue", value: overdueBooks.length, color: "#dc2626", bg: "#fef2f2", border: "#fecaca" }]
+                ? [{ label: "Overdue", value: overdueBooks.length, color: "#b91c1c", bg: "#fef2f2", border: "#fecaca" }]
                 : []),
             ].map(({ label, value, color, bg, border }) => (
               <div
@@ -145,9 +145,9 @@ const MyBorrowedBooks = () => {
                 <span
                   style={{
                     fontSize: 16,
-                    fontWeight: 900,
+                    fontWeight: 700,
                     color,
-                    fontFamily: "Georgia, serif",
+                    fontFamily: "var(--font-serif)",
                     lineHeight: 1,
                   }}
                 >
@@ -155,9 +155,9 @@ const MyBorrowedBooks = () => {
                 </span>
                 <span
                   style={{
-                    fontSize: 9,
-                    fontWeight: 700,
-                    letterSpacing: "0.15em",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: "0.14em",
                     textTransform: "uppercase",
                     color: C.textMuted,
                   }}
@@ -200,10 +200,10 @@ const MyBorrowedBooks = () => {
                 >
                   <span
                     style={{
-                      fontSize: 11,
-                      fontWeight: 700,
+                      fontSize: 12,
+                      fontWeight: 600,
                       color: active ? C.textPrimary : C.textMuted,
-                      letterSpacing: "0.02em",
+                      letterSpacing: "0",
                       transition: "color 0.2s",
                     }}
                   >
@@ -211,8 +211,8 @@ const MyBorrowedBooks = () => {
                   </span>
                   <span
                     style={{
-                      fontSize: 9,
-                      fontWeight: 800,
+                      fontSize: 12,
+                      fontWeight: 600,
                       padding: "2px 7px",
                       borderRadius: 6,
                       background: active ? C.orange : C.border,
@@ -251,12 +251,12 @@ const MyBorrowedBooks = () => {
                       style={{
                         padding: "12px 18px",
                         textAlign: "left",
-                        fontSize: 8,
-                        fontWeight: 800,
-                        letterSpacing: "0.22em",
+                        fontSize: 11,
+                        fontWeight: 600,
+                        letterSpacing: "0.14em",
                         textTransform: "uppercase",
                         color: C.textFaint,
-                        fontFamily: "system-ui, sans-serif",
+                        fontFamily: "var(--font-sans)",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -283,10 +283,10 @@ const MyBorrowedBooks = () => {
                         <td
                           style={{
                             padding: "14px 18px",
-                            fontSize: 10,
+                            fontSize: 12,
                             color: C.textFaint,
-                            fontFamily: "Georgia, serif",
-                            fontWeight: 700,
+                            fontFamily: "var(--font-serif)",
+                            fontWeight: 400,
                             width: 40,
                           }}
                         >
@@ -335,11 +335,11 @@ const MyBorrowedBooks = () => {
                             <div style={{ minWidth: 0 }}>
                               <p
                                 style={{
-                                  fontSize: 12,
-                                  fontWeight: 700,
+                                  fontSize: 13,
+                                  fontWeight: 600,
                                   color: C.textPrimary,
                                   margin: 0,
-                                  fontFamily: "Georgia, serif",
+                                  fontFamily: "var(--font-serif)",
                                   overflow: "hidden",
                                   textOverflow: "ellipsis",
                                   whiteSpace: "nowrap",
@@ -350,7 +350,7 @@ const MyBorrowedBooks = () => {
                               </p>
                               <p
                                 style={{
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   color: C.textMuted,
                                   margin: "3px 0 0",
                                   overflow: "hidden",
@@ -366,7 +366,7 @@ const MyBorrowedBooks = () => {
                         </td>
 
                         {/* Borrowed On */}
-                        <td style={{ padding: "14px 18px", fontSize: 11, color: C.textMuted, whiteSpace: "nowrap" }}>
+                        <td style={{ padding: "14px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                             <Clock size={10} color={C.textFaint} />
                             {formatDate(record.borrowDate || record.createdAt)}
@@ -377,7 +377,7 @@ const MyBorrowedBooks = () => {
                         <td style={{ padding: "14px 18px", whiteSpace: "nowrap" }}>
                           <span
                             style={{
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 600,
                               color: overdue ? "#dc2626" : C.textMuted,
                             }}
@@ -406,9 +406,9 @@ const MyBorrowedBooks = () => {
                                 color: "#15803d",
                                 border: "1px solid #bbf7d0",
                                 borderRadius: 8,
-                                fontSize: 9,
-                                fontWeight: 800,
-                                letterSpacing: "0.12em",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: "0.1em",
                                 textTransform: "uppercase",
                                 whiteSpace: "nowrap",
                               }}
@@ -432,12 +432,12 @@ const MyBorrowedBooks = () => {
                                 gap: 5,
                                 padding: "4px 10px",
                                 background: "#fef2f2",
-                                color: "#dc2626",
+                                color: "#b91c1c",
                                 border: "1px solid #fecaca",
                                 borderRadius: 8,
-                                fontSize: 9,
-                                fontWeight: 800,
-                                letterSpacing: "0.12em",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: "0.1em",
                                 textTransform: "uppercase",
                                 whiteSpace: "nowrap",
                               }}
@@ -462,12 +462,12 @@ const MyBorrowedBooks = () => {
                                 gap: 5,
                                 padding: "4px 10px",
                                 background: "#fff7ed",
-                                color: C.orange,
+                                color: "#c2410c",
                                 border: `1px solid rgba(249,115,22,0.2)`,
                                 borderRadius: 8,
-                                fontSize: 9,
-                                fontWeight: 800,
-                                letterSpacing: "0.12em",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: "0.1em",
                                 textTransform: "uppercase",
                                 whiteSpace: "nowrap",
                               }}
@@ -542,16 +542,16 @@ const MyBorrowedBooks = () => {
                       </div>
                       <p
                         style={{
-                          fontSize: 12,
+                          fontSize: 13,
                           color: C.textMuted,
                           margin: 0,
-                          fontWeight: 700,
-                          fontFamily: "Georgia, serif",
+                          fontWeight: 400,
+                          fontFamily: "var(--font-serif)",
                         }}
                       >
                         No {filter === "returned" ? "returned" : "active"} books found
                       </p>
-                      <p style={{ fontSize: 10, color: C.textFaint, margin: "5px 0 0" }}>
+                      <p style={{ fontSize: 12, color: C.textFaint, margin: "5px 0 0" }}>
                         {filter === "active"
                           ? "Browse the catalog to borrow a book"
                           : "Books you return will appear here"}
@@ -572,9 +572,9 @@ const MyBorrowedBooks = () => {
                 background: C.bgDeep,
               }}
             >
-              <p style={{ fontSize: 10, color: C.textMuted, margin: 0, fontWeight: 600 }}>
+              <p style={{ fontSize: 12, color: C.textMuted, margin: 0, fontWeight: 400 }}>
                 Showing{" "}
-                <span style={{ color: C.textPrimary, fontWeight: 800 }}>{booksToDisplay.length}</span>{" "}
+                <span style={{ color: C.textPrimary, fontWeight: 700 }}>{booksToDisplay.length}</span>{" "}
                 {filter === "returned" ? "returned" : "active"}{" "}
                 {booksToDisplay.length === 1 ? "book" : "books"}
               </p>

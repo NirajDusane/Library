@@ -15,9 +15,9 @@ const Modal = ({ title, subtitle, icon, onClose, width = "md:w-[560px]", childre
     >
       <header className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-3">
-          {icon && <div className="p-2 bg-orange-100 rounded-xl text-orange-600">{icon}</div>}
+          {icon && <div className="p-2 bg-orange-100 rounded-xl text-orange-700">{icon}</div>}
           <div>
-            <h3 className="text-xl font-bold text-gray-900 tracking-tight">{title}</h3>
+            <h3 className="font-serif text-[length:var(--fs-h2)] font-bold text-gray-900">{title}</h3>
             {subtitle && <p className="text-xs text-gray-400">{subtitle}</p>}
           </div>
         </div>

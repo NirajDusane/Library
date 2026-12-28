@@ -52,9 +52,9 @@ const SideBar = ({
     orange: "#f97316",          // primary accent
     orangeDeep: "#ea580c",
     textPrimary: "#2d1f0e",     // dark warm brown
-    textMuted: "#a89070",       // muted brown
-    textFaint: "#c4a882",       // very faint
-    sectionLabel: "#c4a882",
+    textMuted: "#7a6650",       // muted brown
+    textFaint: "#7a6650",       // very faint
+    sectionLabel: "#7a6650",
     dark: "#1a1612",            // near-black warm
   };
 
@@ -124,13 +124,13 @@ const SideBar = ({
         </span>
 
         {!collapsed && <span style={{
-          fontSize: 12,
-          fontWeight: 600,
-          letterSpacing: "0.03em",
+          fontSize: 14,
+          fontWeight: isActive ? 600 : 500,
+          letterSpacing: "0",
           color: isActive ? C.textPrimary : C.textMuted,
           flex: 1,
           textAlign: "left",
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: "var(--font-sans)",
           transition: "color 0.2s",
         }}>
           {label}
@@ -145,12 +145,12 @@ const SideBar = ({
     collapsed ? <div style={{ height: 1, background: C.border, margin: "10px 6px" }} /> :
     <p style={{
       padding: "14px 12px 5px",
-      fontSize: 8,
-      fontWeight: 800,
-      letterSpacing: "0.28em",
+      fontSize: 11,
+      fontWeight: 600,
+      letterSpacing: "0.14em",
       textTransform: "uppercase",
       color: C.sectionLabel,
-      fontFamily: "system-ui, sans-serif",
+      fontFamily: "var(--font-sans)",
       margin: 0,
     }}>
       {label}
@@ -185,7 +185,7 @@ const SideBar = ({
           background: C.bg,
           borderRight: `1.5px solid ${C.border}`,
           boxShadow: "4px 0 32px rgba(0,0,0,0.06)",
-          fontFamily: "'Georgia', serif",
+          fontFamily: "var(--font-serif)",
         }}
         className={`transition-[translate,width] duration-300 ease-in-out ${isSideBarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
@@ -202,10 +202,10 @@ const SideBar = ({
 
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <p style={{ color: C.textPrimary, fontSize: 15, fontWeight: 800, letterSpacing: "0.08em", margin: 0, lineHeight: 1.1 }}>
+              <p style={{ color: C.textPrimary, fontSize: 15, fontWeight: 700, letterSpacing: "0.06em", margin: 0, lineHeight: 1.1 }}>
                 {COLLEGE_SHORT_NAME}
               </p>
-              <p style={{ color: C.textMuted, fontSize: 8, fontWeight: 700, letterSpacing: "0.25em", textTransform: "uppercase", margin: "3px 0 0", fontFamily: "system-ui" }}>
+              <p style={{ color: C.textMuted, fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", margin: "3px 0 0", fontFamily: "var(--font-sans)" }}>
                 Library
               </p>
             </div>
@@ -292,7 +292,7 @@ const SideBar = ({
                   }}>
                     <RiAdminFill size={13} color={C.orange} />
                   </span>
-                  {!collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: C.orange, letterSpacing: "0.04em", fontFamily: "system-ui" }}>
+                  {!collapsed && <span style={{ fontSize: 14, fontWeight: 600, color: "#c2410c", letterSpacing: "0", fontFamily: "var(--font-sans)" }}>
                     New Admin
                   </span>}
                 </button>

@@ -33,7 +33,7 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="flex min-h-screen" style={{ fontFamily: "'Georgia', serif" }}>
+    <div className="flex min-h-screen">
 
       {/* ── LEFT PANEL ── */}
       <div className="hidden lg:flex lg:w-[52%] relative flex-col overflow-hidden">
@@ -66,14 +66,14 @@ const ForgotPassword = () => {
           <div className="flex-1 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-8">
               <div className="w-8 h-px bg-orange-500" />
-              <span className="text-[10px] uppercase tracking-[0.3em] text-orange-400 font-bold">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-orange-400 font-semibold">
                 Account Recovery
               </span>
             </div>
-            <h2 className="text-[46px] text-white leading-[1.1] mb-6 font-normal">
+            <p className="font-serif text-[length:var(--fs-display)] text-white leading-[1.1] mb-6 font-normal">
               Back to your<br />library in just<br />
               <span className="text-orange-400 italic">moments.</span>
-            </h2>
+            </p>
             <p className="text-gray-400 text-[14px] leading-relaxed max-w-xs">
               Enter your registered email and we'll send you a secure link to
               reset your password — no hassle, no waiting.
@@ -87,8 +87,8 @@ const ForgotPassword = () => {
                 ["10min", "Link validity"],
               ].map(([v, l]) => (
                 <div key={l}>
-                  <div className="text-[22px] text-white font-normal">{v}</div>
-                  <div className="text-[10px] uppercase tracking-[0.15em] text-gray-500 mt-0.5">
+                  <div className="font-serif text-[22px] text-white font-normal">{v}</div>
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-gray-500 mt-0.5">
                     {l}
                   </div>
                 </div>
@@ -98,10 +98,10 @@ const ForgotPassword = () => {
 
           {/* Testimonial */}
           <div className="border-l-2 border-orange-500/40 pl-4">
-            <p className="text-gray-400 text-[13px] italic leading-relaxed">
+            <p className="text-gray-400 text-[14px] italic leading-relaxed">
               "Reset and back in under two minutes — incredibly smooth."
             </p>
-            <p className="text-[11px] text-gray-600 mt-1 uppercase tracking-wider">
+            <p className="text-[11px] text-gray-600 mt-1 uppercase tracking-[0.06em]">
               — Library Admin, Imphal
             </p>
           </div>
@@ -122,14 +122,14 @@ const ForgotPassword = () => {
               /* ── SUCCESS STATE ── */
               <div>
                 <div className="mb-10">
-                  <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-bold mb-5">
+                  <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-semibold mb-5">
                     <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
                     Email sent
                   </div>
-                  <h1 className="text-[36px] text-gray-900 leading-tight mb-2 font-normal">
+                  <h1 className="font-serif text-[length:var(--fs-auth)] text-gray-900 leading-tight mb-2 font-normal">
                     Check your<br />inbox
                   </h1>
-                  <p className="text-gray-400 text-[13px] leading-relaxed">
+                  <p className="text-gray-500 text-[14px] leading-relaxed">
                     We've sent a recovery link to{" "}
                     <span className="text-gray-700 font-semibold">{email}</span>.
                     It expires in 10 minutes.
@@ -138,13 +138,13 @@ const ForgotPassword = () => {
 
                 <div className="bg-white border border-gray-100 rounded-2xl p-5 mb-8 flex items-start gap-4">
                   <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Mail className="w-5 h-5 text-orange-500" />
+                    <Mail className="w-5 h-5 text-orange-700" />
                   </div>
                   <div>
-                    <p className="text-[12px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <p className="text-[12px] font-semibold text-gray-700 uppercase tracking-[0.06em] mb-1">
                       Didn't receive it?
                     </p>
-                    <p className="text-[13px] text-gray-400 leading-relaxed">
+                    <p className="text-[14px] text-gray-500 leading-relaxed">
                       Check your spam folder, or go back and re-enter your email address.
                     </p>
                   </div>
@@ -153,7 +153,7 @@ const ForgotPassword = () => {
                 <Link
                   to="/login"
                   onClick={() => dispatch(resetAuthSlice())}
-                  className="group w-full bg-gray-900 hover:bg-black text-white text-[11px] uppercase tracking-[0.2em] font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10"
+                  className="group w-full bg-gray-900 hover:bg-black text-white text-[11px] uppercase tracking-[0.14em] font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10"
                 >
                   Back to Sign In
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -163,21 +163,21 @@ const ForgotPassword = () => {
               /* ── FORM STATE ── */
               <>
                 <div className="mb-10">
-                  <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-bold mb-5">
+                  <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full font-semibold mb-5">
                     <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
                     Password reset
                   </div>
-                  <h1 className="text-[36px] text-gray-900 leading-tight mb-2 font-normal">
+                  <h1 className="font-serif text-[length:var(--fs-auth)] text-gray-900 leading-tight mb-2 font-normal">
                     Forgot your<br />password?
                   </h1>
-                  <p className="text-gray-400 text-[13px]">
+                  <p className="text-gray-500 text-[14px]">
                     Enter your email and we'll send a recovery link.
                   </p>
                 </div>
 
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.2em] text-gray-500 font-bold mb-2">
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-gray-500 font-semibold mb-2">
                       Registered email
                     </label>
                     <div className="relative">
@@ -196,7 +196,7 @@ const ForgotPassword = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.2em] font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10 mt-2"
+                    className="group w-full bg-gray-900 hover:bg-black disabled:bg-gray-400 text-white text-[11px] uppercase tracking-[0.14em] font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/10 mt-2"
                   >
                     {loading ? (
                       <>
@@ -214,15 +214,15 @@ const ForgotPassword = () => {
 
                 <div className="flex items-center gap-4 my-7">
                   <div className="flex-1 h-px bg-gray-100" />
-                  <span className="text-[11px] text-gray-300 uppercase tracking-wider">or</span>
+                  <span className="text-[11px] text-gray-500 uppercase tracking-[0.06em]">or</span>
                   <div className="flex-1 h-px bg-gray-100" />
                 </div>
 
-                <p className="text-center text-[13px] text-gray-400">
+                <p className="text-center text-[14px] text-gray-500">
                   Remember your password?{" "}
                   <Link
                     to="/login"
-                    className="text-orange-500 hover:text-orange-600 font-semibold transition-colors"
+                    className="text-orange-700 hover:text-orange-700 font-semibold transition-colors"
                   >
                     Sign in
                   </Link>
@@ -234,7 +234,7 @@ const ForgotPassword = () => {
 
         {/* Footer */}
         <div className="px-8 sm:px-14 lg:px-16 xl:px-20 py-5 border-t border-gray-100">
-          <p className="text-[10px] text-gray-300 uppercase tracking-widest text-center lg:text-left">
+          <p className="text-[11px] text-gray-500 uppercase tracking-[0.1em] text-center lg:text-left">
             © 2026 {COLLEGE_NAME}
           </p>
         </div>
