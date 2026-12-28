@@ -84,6 +84,29 @@
 @theme {
   --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
   --font-serif: Georgia, "Gelasio", "Noto Serif Devanagari", "Nirmala UI", "Mangal", serif;
+
+  /* Colours. Same values as src/constants/theme.js. Classes: bg-cream, text-ink, border-line ... */
+  --color-cream: #faf6f0;
+  --color-cream-deep: #f5ede0;
+  --color-line: #e8ddd0;
+  --color-ink: #2d1f0e;
+  --color-ink-soft: #7a6650;
+  --color-ink-strong: #6b563c;
+  --color-dark: #1a1612;
+  --color-brand: #f97316; /* fills, icons, accents */
+  --color-brand-strong: #c2410c; /* text and buttons that carry text (AA with white) */
+  --color-brand-deep: #9a3412; /* hover and pressed */
+  --color-brand-tint: #fff7ed;
+  --color-danger: #b91c1c;
+  --color-danger-deep: #991b1b;
+  --color-danger-tint: #fef2f2;
+  --color-success: #15803d;
+  --color-success-tint: #f0fdf4;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(45, 31, 14, 0.04), 0 6px 20px -6px rgba(45, 31, 14, 0.1);
+  --shadow-pop: 0 20px 60px rgba(0, 0, 0, 0.12);
+  --shadow-modal: 0 24px 64px -12px rgba(26, 22, 18, 0.4);
 }
 
 :root {
@@ -115,6 +138,17 @@
   --tracking-eyebrow: 0.14em;
   --tracking-display: -0.01em;
 
+  /* Border radius: four steps, plus full for pills and avatars */
+  --radius-sm: 8px; /* inputs, chips, small buttons */
+  --radius-md: 12px; /* buttons, tiles */
+  --radius-lg: 16px; /* cards and panels */
+  --radius-xl: 24px; /* modals */
+
+  /* Page rhythm */
+  --page-pad-x: 16px;
+  --page-pad-y: 20px;
+  --touch-target: 44px;
+
   /* Weights */
   --fw-regular: 400;
   --fw-medium: 500;
@@ -133,6 +167,53 @@
   body {
     font-size: var(--fs-body);
     line-height: var(--lh-body);
+  }
+
+  /* Keyboard focus: one visible ring everywhere */
+  :where(a, button, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-strong);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-brand-strong) !important;
+    outline-offset: 1px !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Toasts are only messages: let clicks pass through them so they never cover a button, and
+     never pause on hover (react-hot-toast keeps a hovered toast on screen). */
+  [data-rht-toaster],
+  [data-rht-toaster] * {
+    pointer-events: none !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1000;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-dark);
+    color: #fff;
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform 0.15s;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
   }
 
   /* Money, times and counts line up in columns */
@@ -170,8 +251,223 @@
   .type-body    { font-size: var(--fs-body); line-height: var(--lh-body); }
   .type-small   { font-size: var(--fs-small); line-height: 1.5; }
   .type-caption { font-size: var(--fs-caption); line-height: var(--lh-ui); }
-  .type-label   { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--fw-bold); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-  .type-badge   { font-size: var(--fs-label); line-height: 1; font-weight: var(--fw-bold); letter-spacing: var(--tracking-badge); text-transform: uppercase; }
-  .type-button  { font-size: var(--fs-small); line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: var(--tracking-badge); text-transform: uppercase; }
+  .type-label   { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+  .type-badge   { font-size: var(--fs-label); line-height: 1; font-weight: var(--fw-semibold); letter-spacing: var(--tracking-badge); text-transform: uppercase; }
+  .type-button  { font-size: var(--fs-small); line-height: 1.2; font-weight: var(--fw-semibold); letter-spacing: var(--tracking-badge); text-transform: uppercase; }
   .type-nav     { font-size: var(--fs-body); line-height: var(--lh-ui); font-weight: var(--fw-semibold); }
+
+  /* ───────────────────────────────────────────────────────────────────────
+     Buttons. One shape, five looks. Use <Button> or these classes directly:
+     btn + btn-primary | btn-secondary | btn-outline | btn-ghost | btn-danger
+     Sizes: btn-sm, btn-lg. Layout: btn-block, btn-icon.
+     Loading: aria-busy="true". Disabled: the disabled attribute.
+     ─────────────────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-badge);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn svg { flex-shrink: 0; }
+
+  .btn-primary { background: var(--color-brand-strong); color: #fff; box-shadow: 0 6px 16px -6px rgba(194, 65, 12, 0.55); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-brand-deep); }
+
+  .btn-secondary { background: var(--color-cream-deep); color: var(--color-ink); border-color: var(--color-line); }
+  .btn-secondary:hover:not(:disabled) { background: var(--color-line); }
+
+  .btn-outline { background: #fff; color: var(--color-ink); border-color: var(--color-line); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--color-brand-strong); color: var(--color-brand-strong); }
+
+  .btn-ghost { background: transparent; color: var(--color-ink-soft); }
+  .btn-ghost:hover:not(:disabled) { background: var(--color-cream-deep); color: var(--color-ink); }
+
+  .btn-danger { background: var(--color-danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: var(--color-danger-deep); }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background: var(--color-cream-deep);
+    color: var(--color-ink-soft);
+    border-color: var(--color-line);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+  .btn[aria-busy="true"] { position: relative; cursor: progress; pointer-events: none; }
+  .btn[aria-busy="true"]::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.7s linear infinite;
+  }
+  @keyframes btn-spin { to { transform: rotate(360deg); } }
+
+  .btn-sm { min-height: 34px; padding: 0 0.75rem; border-radius: var(--radius-sm); }
+  .btn-lg { min-height: 48px; padding: 0 1.5rem; font-size: var(--fs-body); }
+  .btn-block { display: flex; width: 100%; }
+  .btn-icon { min-width: 40px; padding: 0; }
+
+  /* Touch screens: every button is at least 44 px tall */
+  @media (max-width: 767px), (pointer: coarse) {
+    .btn, .btn-sm { min-height: var(--touch-target); }
+    .btn-icon { min-width: var(--touch-target); }
+  }
+
+  /* Small controls that are not .btn (icon buttons in rows, chips) get a 44 px touch area on phones
+     without changing how they look. */
+  @media (max-width: 767px), (pointer: coarse) {
+    .hit-44 { position: relative; }
+    .hit-44::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--touch-target));
+      height: max(100%, var(--touch-target));
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* ── Form fields ─────────────────────────────────────────────────────── */
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: var(--fs-label);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .field-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-ink);
+    font-size: var(--fs-body);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  textarea.field-input { padding-top: 10px; padding-bottom: 10px; min-height: 96px; resize: vertical; }
+  .field-input::placeholder { color: var(--color-ink-soft); opacity: 0.8; }
+  .field-input:hover { border-color: var(--color-ink-soft); }
+  .field-input[aria-invalid="true"] { border-color: var(--color-danger); }
+  .field-hint { margin-top: 6px; font-size: var(--fs-caption); color: var(--color-ink-soft); }
+  .field-error { margin-top: 6px; font-size: var(--fs-caption); color: var(--color-danger); font-weight: var(--fw-semibold); }
+
+  /* ── Surfaces ────────────────────────────────────────────────────────── */
+  .card {
+    background: #fff;
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+  .card-pad { padding: 20px; }
+
+  /* ── Page layout ─────────────────────────────────────────────────────── */
+  .page {
+    padding: var(--page-pad-y) var(--page-pad-x) 40px;
+  }
+  .page-eyebrow {
+    margin: 0 0 4px;
+    font-size: var(--fs-label);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-brand-strong);
+  }
+
+  /* ── Tables on phones ────────────────────────────────────────────────────
+     .rtable-cards : each row becomes a card. Needs data-label on every td;
+                     add data-primary on the main cell and data-actions on the action cell.
+     .rtable-lean  : keeps the table and hides the cells marked .hide-sm.
+     ─────────────────────────────────────────────────────────────────────── */
+  @media (max-width: 767px) {
+    .rtable-cards { display: block; width: 100% !important; }
+    .rtable-cards thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .rtable-cards tbody { display: block; padding: 10px; }
+    .rtable-cards tr {
+      display: block;
+      margin: 0 0 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1.5px solid var(--color-line);
+      border-radius: var(--radius-lg);
+    }
+    .rtable-cards td {
+      display: block !important;
+      width: auto !important;
+      padding: 7px 0 !important;
+      border: 0 !important;
+      text-align: right !important;
+      line-height: 1.5;
+    }
+    .rtable-cards td::after { content: ""; display: table; clear: both; }
+    .rtable-cards td::before {
+      content: attr(data-label);
+      float: left;
+      margin-right: 16px;
+      padding-top: 2px;
+      text-align: left;
+      font-size: var(--fs-label);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      color: var(--color-ink-soft);
+    }
+    .rtable-cards td[data-primary] {
+      display: block !important;
+      text-align: left !important;
+      padding: 0 0 10px !important;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--color-line) !important;
+    }
+    .rtable-cards td[data-primary]::before { display: none; }
+    .rtable-cards td[data-actions] {
+      padding-top: 10px !important;
+      margin-top: 4px;
+      border-top: 1px solid var(--color-line) !important;
+    }
+    .rtable-cards td[data-actions]::before { display: none; }
+    .rtable-lean { min-width: 0 !important; table-layout: auto !important; }
+    .rtable-lean col[data-hide-sm] { display: none; }
+    .rtable-lean col:nth-child(3) { width: 72px !important; }
+    .rtable-lean col:nth-child(5) { width: 104px !important; }
+    .rtable-cards .hide-sm,
+    .rtable-cards [data-hide-sm],
+    .rtable-lean .hide-sm,
+    .rtable-lean [data-hide-sm] { display: none !important; }
+    /* Loading and empty rows span the whole table */
+    .rtable-cards td[colspan] { display: block !important; text-align: center !important; }
+    .rtable-cards td[colspan]::before { display: none; }
+  }
+}
+
+@media (min-width: 768px) {
+  :root { --page-pad-x: 28px; --page-pad-y: 28px; }
+}
+@media (min-width: 1280px) {
+  :root { --page-pad-x: 32px; }
 }
