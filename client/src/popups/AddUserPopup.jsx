@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
 import { Loader2, Pencil, UserPlus } from "lucide-react";
 import Modal from "./Modal";
+import Button from "../components/ui/Button";
 import { userSaved } from "../store/slices/userSlice";
 import { createStudent, fetchStudent, updateStudent } from "../api/students";
 import {
@@ -91,12 +92,23 @@ const AddUserPopup = ({ studentId, onClose }) => {
       subtitle={studentId ? "Update the student record" : "They get an email link to set their password"}
       icon={studentId ? <Pencil className="w-6 h-6" /> : <UserPlus className="w-6 h-6" />}
       onClose={onClose}
-      width="md:w-[600px]"
+      size="lg"
+      dismissOnBackdrop
+      footer={
+        !loading && (
+          <>
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" form="student-form" loading={saving}>
+              {saving ? "Saving…" : studentId ? "Save Changes" : "Add Student"}
+            </Button>
+          </>
+        )
+      }
     >
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id="student-form" onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Library number">
               <input type="text" required pattern={LIBRARY_NO_PATTERN} title="Letters, digits, / and - only (max 20)"
@@ -143,15 +155,6 @@ const AddUserPopup = ({ studentId, onClose }) => {
             </Field>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-4 mt-2 bg-black text-white rounded-2xl font-semibold uppercase text-xs tracking-[0.14em] hover:bg-orange-600 transition-all shadow-lg shadow-black/10 active:scale-[0.98] disabled:bg-gray-300 flex items-center justify-center gap-2"
-          >
-            {saving ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>
-            ) : studentId ? "Save Changes" : "Add Student"}
-          </button>
         </form>
       )}
     </Modal>

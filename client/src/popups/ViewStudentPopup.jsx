@@ -35,7 +35,7 @@ const ViewStudentPopup = ({ studentId, onClose }) => {
   ];
 
   return (
-    <Modal title="Student Details" icon={<User className="w-6 h-6" />} onClose={onClose}>
+    <Modal title="Student Details" icon={<User className="w-6 h-6" />} onClose={onClose} dismissOnBackdrop>
       {!student ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
       ) : (

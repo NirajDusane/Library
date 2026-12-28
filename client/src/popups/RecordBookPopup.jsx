@@ -1,11 +1,16 @@
-import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { toggleRecordBookPopup } from '../store/slices/popUpSlice';
-import { recordBookBorrow } from '../store/slices/borrowSlice';
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { BookOpenCheck, CalendarClock } from "lucide-react";
+import { toggleRecordBookPopup } from "../store/slices/popUpSlice";
+import { recordBookBorrow } from "../store/slices/borrowSlice";
+import Modal from "./Modal";
+import Button from "../components/ui/Button";
 
 const RecordBookPopup = ({ bookId }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+
+  const close = () => dispatch(toggleRecordBookPopup());
 
   const handleRecordBook = (e) => {
     e.preventDefault();
@@ -15,70 +20,42 @@ const RecordBookPopup = ({ bookId }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm p-5 flex items-center justify-center z-50">
-      <div className="w-11/12 bg-white rounded-2xl shadow-xl sm:w-1/2 lg:w-1/3">
-
-        {/* Header */}
-        <div className="flex justify-between items-center bg-black text-white px-6 py-4 rounded-t-2xl">
-          <h2 className="font-serif text-white text-[length:var(--fs-h2)] font-bold">Borrow Book</h2>
-          <button
-            onClick={() => dispatch(toggleRecordBookPopup())}
-            className="text-white text-2xl leading-none hover:text-orange-400 transition-colors"
-          >
-            &times;
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleRecordBook} className="p-6 space-y-4">
-
-          {/* Auto-filled user info */}
-          <div>
-            <label className="block text-gray-500 text-xs font-semibold uppercase tracking-[0.1em] mb-1">
-              Borrowing As
-            </label>
-            <div className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3 bg-gray-50">
-              <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0">
-                <span className="text-white text-xs font-semibold">
-                  {user?.name?.charAt(0).toUpperCase() || "?"}
-                </span>
-              </div>
-              <div>
-                <p className="text-sm font-bold text-gray-900">{user?.name || "Unknown"}</p>
-                <p className="text-xs text-gray-400">{user?.email || "No email"}</p>
-              </div>
+    <Modal
+      title="Borrow Book"
+      subtitle="Confirm the details below"
+      icon={<BookOpenCheck className="h-6 w-6" />}
+      onClose={close}
+      size="sm"
+      footer={
+        <>
+          <Button variant="outline" onClick={close}>Cancel</Button>
+          <Button type="submit" form="borrow-form">Confirm Borrow</Button>
+        </>
+      }
+    >
+      <form id="borrow-form" onSubmit={handleRecordBook} className="space-y-4">
+        <div>
+          <p className="field-label">Borrowing as</p>
+          <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-line bg-cream px-4 py-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-strong" aria-hidden="true">
+              <span className="text-sm font-semibold text-white">{user?.name?.charAt(0).toUpperCase() || "?"}</span>
+            </div>
+            <div className="min-w-0">
+              <p className="m-0 truncate text-sm font-semibold text-ink">{user?.name || "Unknown"}</p>
+              <p className="m-0 truncate text-xs text-ink-soft">{user?.email || "No email"}</p>
             </div>
           </div>
+        </div>
 
-          {/* Borrow info */}
-          <div className="bg-orange-50 border border-orange-100 rounded-lg px-4 py-3">
-            <p className="text-xs text-orange-700 font-semibold">
-              📅 Due date will be set to <span className="font-bold">7 days</span> from today.
-            </p>
-            <p className="text-xs text-orange-700 mt-1">
-              Late returns may incur a fine.
-            </p>
+        <div className="flex gap-3 rounded-xl border border-orange-200 bg-brand-tint px-4 py-3 text-brand-strong">
+          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="m-0 text-sm font-semibold">Due date is 7 days from today.</p>
+            <p className="m-0 mt-0.5 text-xs">Late returns may incur a fine.</p>
           </div>
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => dispatch(toggleRecordBookPopup())}
-              className="flex-1 py-2 rounded-lg border-2 border-gray-200 text-gray-500 font-semibold hover:bg-gray-50 transition-all"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 py-2 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 transition-all active:scale-95"
-            >
-              Confirm Borrow
-            </button>
-          </div>
-        </form>
-
-      </div>
-    </div>
+        </div>
+      </form>
+    </Modal>
   );
 };
 

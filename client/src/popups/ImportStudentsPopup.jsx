@@ -27,10 +27,8 @@ const PROBLEM_COLUMNS = [
   ["PROBLEM", (r) => r.errors.join("; ")],
 ];
 
-const primaryButton =
-  "px-5 py-3 bg-black text-white rounded-xl font-semibold uppercase text-[11px] tracking-[0.14em] hover:bg-orange-600 transition-all disabled:bg-gray-300 inline-flex items-center gap-2";
-const plainButton =
-  "px-4 py-3 border border-gray-200 rounded-xl font-semibold uppercase text-[11px] tracking-[0.14em] text-gray-600 hover:border-gray-400 inline-flex items-center gap-2";
+const primaryButton = "btn btn-primary btn-sm";
+const plainButton = "btn btn-outline btn-sm";
 
 const saveFile = (blob, name) => {
   const link = document.createElement("a");
@@ -199,7 +197,8 @@ const ImportStudentsPopup = ({ onClose, onImported }) => {
       subtitle="Excel (.xlsx), CSV or the college student report"
       icon={<FileSpreadsheet className="w-6 h-6" />}
       onClose={onClose}
-      width="md:w-[860px]"
+      size="xl"
+      dismissOnBackdrop
     >
       <div className="flex gap-5 border-b border-gray-100 mb-5">
         {[
@@ -229,6 +228,7 @@ const ImportStudentsPopup = ({ onClose, onImported }) => {
           </p>
           <input
             type="file"
+            aria-label="Choose a student file (.xlsx, .csv or .xls)"
             accept=".xlsx,.csv,.xls"
             onChange={(e) => setFile(e.target.files[0] || null)}
             className="block w-full text-sm text-gray-600 border border-dashed border-gray-300 rounded-xl p-4"
