@@ -13,6 +13,7 @@ import { Sparkles } from "lucide-react";
 import { CollegeLogo } from "../components/Brand";
 import { COLLEGE_SHORT_NAME } from "../constants/college";
 
+import { C } from "../constants/theme";
 // Collapsing applies from this width up. On phones the sidebar is a full-width drawer
 const desktopQuery = window.matchMedia("(min-width: 768px)");
 const watchDesktop = (onChange) => {
@@ -39,24 +40,20 @@ const SideBar = ({
     if (window.innerWidth < 768) setIsSideBarOpen(false);
   };
 
+  // Escape closes the drawer on phones
+  useEffect(() => {
+    if (!isSideBarOpen) return undefined;
+    const onKey = (event) => event.key === "Escape" && setIsSideBarOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isSideBarOpen, setIsSideBarOpen]);
+
   useEffect(() => {
     if (error) { toast.error(error); dispatch(resetAuthSlice()); }
     if (message) { toast.success(message); dispatch(resetAuthSlice()); }
   }, [dispatch, error, message]);
 
   // ── Color tokens matching landing/login page ──
-  const C = {
-    bg: "#faf6f0",              // warm cream background
-    bgDeep: "#f5ede0",          // slightly deeper cream
-    border: "#e8ddd0",          // warm border
-    orange: "#f97316",          // primary accent
-    orangeDeep: "#ea580c",
-    textPrimary: "#2d1f0e",     // dark warm brown
-    textMuted: "#7a6650",       // muted brown
-    textFaint: "#7a6650",       // very faint
-    sectionLabel: "#7a6650",
-    dark: "#1a1612",            // near-black warm
-  };
 
   const NavItem = ({ name, icon: Icon, label }) => {
     const isActive = selectedComponent === name;
@@ -65,6 +62,7 @@ const SideBar = ({
         onClick={() => handleNavClick(name)}
         title={collapsed ? label : undefined}
         aria-label={label}
+        aria-current={isActive ? "page" : undefined}
         style={{
           width: "100%",
           display: "flex",
@@ -72,7 +70,7 @@ const SideBar = ({
           justifyContent: collapsed ? "center" : "flex-start",
           gap: collapsed ? 0 : 10,
           padding: collapsed ? "8px 0" : "8px 12px",
-          borderRadius: 10,
+          borderRadius: 8,
           border: isActive ? `1.5px solid rgba(249,115,22,0.2)` : "1.5px solid transparent",
           cursor: "pointer",
           transition: "all 0.2s ease",
@@ -174,6 +172,10 @@ const SideBar = ({
       )}
 
       <aside
+        id="app-sidebar"
+        aria-label="Sidebar"
+        // Closed on a phone, the drawer is off-screen: keep it out of the Tab order and the screen reader
+        inert={!isDesktop && !isSideBarOpen}
         style={{
           position: "fixed",
           top: 0, left: 0,
@@ -238,7 +240,7 @@ const SideBar = ({
         </div>
 
         {/* ── Navigation ── */}
-        <nav style={{ flex: 1, padding: collapsed ? "4px 10px" : "4px 12px", overflowY: "auto" }}>
+        <nav aria-label="Main" style={{ flex: 1, padding: collapsed ? "4px 10px" : "4px 12px", overflowY: "auto" }}>
 
           <SectionLabel label="Core" />
           <NavItem name="dashboard" icon={LayoutDashboard} label="Dashboard" />
@@ -268,7 +270,7 @@ const SideBar = ({
                     justifyContent: collapsed ? "center" : "flex-start",
                     gap: collapsed ? 0 : 10,
                     padding: collapsed ? "8px 0" : "8px 12px",
-                    borderRadius: 10,
+                    borderRadius: 8,
                     border: `1.5px dashed rgba(249,115,22,0.35)`,
                     background: "rgba(249,115,22,0.04)",
                     cursor: "pointer",

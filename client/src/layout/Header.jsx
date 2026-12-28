@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../store/slices/authSlice";
-import { Bell, LogOut, User, Trash2, ScanLine } from "lucide-react";
+import { Bell, LogOut, User, Trash2, ScanLine, Menu } from "lucide-react";
 import toast from "react-hot-toast";
 import ScanModal from "../components/ScanModal";
 import InstallMenuItem from "../components/InstallMenuItem";
@@ -20,7 +20,8 @@ const typeStyles = {
   overdue:       { dot: "#f97316", label: "Overdue",  bg: "#fff7ed", text: "#9a3412" },
 };
 
-const Header = () => {
+// onMenuClick / menuOpen: phones only, they open and close the side menu from the header itself
+const Header = ({ onMenuClick, menuOpen = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
@@ -48,8 +49,19 @@ const Header = () => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
       if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
     };
+    // Escape closes an open menu
+    const handleKey = (e) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        setNotifOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
 
   const openScanner = () => {
@@ -73,7 +85,7 @@ const Header = () => {
     header: {
       position: "sticky",
       top: 0,
-      zIndex: 42, // above the menu-button row (40), below the side menu and its backdrop (45, 50)
+      zIndex: 42, // below the side menu and its backdrop (45, 50)
       fontFamily: "var(--font-serif)",
       background: scrolled ? "rgba(250,246,240,0.98)" : "rgba(250,246,240,0.92)",
       backdropFilter: "blur(20px)",
@@ -100,12 +112,12 @@ const Header = () => {
     },
     iconBtn: (active) => ({
       position: "relative",
-      width: 42,
-      height: 42,
+      width: 44,
+      height: 44,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 10,
+      borderRadius: 8,
       border: "none",
       cursor: "pointer",
       background: active ? "#fff7ed" : "transparent",
@@ -121,7 +133,7 @@ const Header = () => {
       padding: "0 4px",
       border: "2px solid #faf6f0",
       background: "#f97316",
-      borderRadius: 10,
+      borderRadius: 8,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -168,7 +180,19 @@ const Header = () => {
         <div style={styles.inner} className="px-3 lg:px-8">
 
           {/* ── LEFT ── */}
-          <p className="m-0 flex-1 min-w-0 pr-3 text-[12px] sm:text-[14px] lg:text-base font-semibold leading-snug text-[#1a1612]">
+          {onMenuClick && (
+            <button
+              type="button"
+              onClick={onMenuClick}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="app-sidebar"
+              className="btn btn-ghost btn-icon -ml-1 mr-1 shrink-0 md:hidden"
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+          )}
+          <p className="m-0 flex-1 min-w-0 pr-3 text-[12px] sm:text-[14px] lg:text-base font-semibold leading-snug text-dark">
             {COLLEGE_NAME}
           </p>
 
@@ -195,6 +219,8 @@ const Header = () => {
               <button
                 onClick={() => { setNotifOpen(!notifOpen); setProfileOpen(false); }}
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+                aria-expanded={notifOpen}
+                aria-haspopup="true"
                 style={styles.iconBtn(notifOpen)}
                 onMouseEnter={e => { if (!notifOpen) e.currentTarget.style.background = "#f5ede0"; }}
                 onMouseLeave={e => { if (!notifOpen) e.currentTarget.style.background = "transparent"; }}
@@ -215,7 +241,7 @@ const Header = () => {
                         Notifications
                       </p>
                       {unreadCount > 0 && (
-                        <span style={{ padding: "2px 8px", background: "#f97316", color: "#fff", borderRadius: 10, fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans)" }}>
+                        <span style={{ padding: "2px 8px", background: "#f97316", color: "#fff", borderRadius: 8, fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans)" }}>
                           {unreadCount}
                         </span>
                       )}
@@ -273,7 +299,7 @@ const Header = () => {
                             {!notif.read && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f97316", flexShrink: 0, marginTop: 4 }} />}
                             <button
                               onClick={() => dispatch(deleteNotification(notif._id))}
-                              style={{ background: "none", border: "none", cursor: "pointer", color: "#d4c4b0", padding: 2, borderRadius: 4, display: "flex", flexShrink: 0, transition: "color 0.15s" }}
+                              style={{ background: "none", border: "none", cursor: "pointer", color: "#d4c4b0", padding: 2, borderRadius: 6, display: "flex", flexShrink: 0, transition: "color 0.15s" }}
                               onMouseEnter={e => e.currentTarget.style.color = "#ef4444"}
                               onMouseLeave={e => e.currentTarget.style.color = "#d4c4b0"}
                             >
@@ -305,10 +331,15 @@ const Header = () => {
                 onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false); }}
                 aria-label="Account menu"
                 aria-expanded={profileOpen}
+                aria-haspopup="true"
                 style={{
                   display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 44,
+                  minHeight: 44,
                   padding: 4,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   border: "none",
                   background: profileOpen ? "#f5ede0" : "transparent",
                   cursor: "pointer",
@@ -317,7 +348,7 @@ const Header = () => {
                 onMouseEnter={e => { if (!profileOpen) e.currentTarget.style.background = "#f5ede0"; }}
                 onMouseLeave={e => { if (!profileOpen) e.currentTarget.style.background = "transparent"; }}
               >
-                <div style={{ width: 34, height: 34, borderRadius: 10, overflow: "hidden", flexShrink: 0, border: "2px solid #e8ddd0", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+                <div style={{ width: 34, height: 34, borderRadius: 8, overflow: "hidden", flexShrink: 0, border: "2px solid #e8ddd0", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
                   {user?.avatar?.url ? (
                     <img src={user.avatar.url} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
@@ -365,7 +396,7 @@ const Header = () => {
                       <button
                         key={label}
                         onClick={action}
-                        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
+                        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
                         onMouseEnter={e => e.currentTarget.style.background = "#f5ede0"}
                         onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                       >
@@ -382,7 +413,7 @@ const Header = () => {
                   <div style={{ padding: 6, borderTop: "1px solid #e8ddd0" }}>
                     <button
                       onClick={handleLogout}
-                      style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 10, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
+                      style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", transition: "background 0.15s", fontFamily: "var(--font-sans)" }}
                       onMouseEnter={e => e.currentTarget.style.background = "#fef2f2"}
                       onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                     >
