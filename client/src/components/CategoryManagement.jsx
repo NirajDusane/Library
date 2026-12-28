@@ -244,7 +244,7 @@ const CategoryManagement = () => {
               style={{
                 display: "inline-flex", alignItems: "center", gap: 7,
                 padding: "9px 18px",
-                background: !newName.trim() || saving ? C.textFaint : C.dark,
+                background: !newName.trim() || saving ? "#c4a882" : C.dark,
                 color: "#fff",
                 border: "none",
                 borderRadius: 12,

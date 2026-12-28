@@ -166,7 +166,7 @@ const AIRecommendations = () => {
                     }}
                     onMouseEnter={(e) => {
                       if (!active) {
-                        e.currentTarget.style.borderColor = C.textFaint;
+                        e.currentTarget.style.borderColor = "#c4a882";
                         e.currentTarget.style.color = C.textPrimary;
                       }
                     }}
@@ -406,7 +406,7 @@ const AIRecommendations = () => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.boxShadow = "0 6px 24px rgba(0,0,0,0.08)";
-                e.currentTarget.style.borderColor = C.textFaint;
+                e.currentTarget.style.borderColor = "#c4a882";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.04)";
