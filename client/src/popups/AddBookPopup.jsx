@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { BookPlus } from "lucide-react";
-import { addNewBook, fetchBooks } from "../store/slices/bookSlice";
+import { addNewBook } from "../store/slices/bookSlice";
 import { toggleAddBookPopup } from "../store/slices/popUpSlice";
 import { fetchCategories } from "../store/slices/categorySlice";
 import Modal from "./Modal";
@@ -26,9 +26,19 @@ const AddBookPopup = () => {
   const [quantity, setQuantity] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [error, setError] = useState("");
+
+  // Enter in any one-line field submits; in the description it starts a new line
   const handleAddBook = async (e) => {
     e.preventDefault();
     if (saving) return;
+    if (![title, author, categoryId, description, price, quantity].every((value) => String(value).trim())) {
+      setError("Fill in title, author, category, description, price and quantity");
+      return;
+    }
+    if (Number(price) <= 0) return setError("Price must be more than 0");
+    if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0) return setError("Quantity must be a whole number, 0 or more");
+    setError("");
     setSaving(true);
     const formData = new FormData();
     formData.append("title", title);
@@ -39,8 +49,7 @@ const AddBookPopup = () => {
     formData.append("quantity", quantity);
     if (coverImage) formData.append("coverImage", coverImage);
 
-    await dispatch(addNewBook(formData));
-    dispatch(fetchBooks());
+    await dispatch(addNewBook(formData)); // closes the popup and reloads the list on success
     setSaving(false);
   };
 
@@ -56,11 +65,11 @@ const AddBookPopup = () => {
       footer={
         <>
           <Button variant="outline" onClick={close}>Cancel</Button>
-          <Button onClick={handleAddBook} loading={saving}>{saving ? "Adding…" : "Add Book"}</Button>
+          <Button type="submit" form="add-book-form" loading={saving}>{saving ? "Adding…" : "Add Book"}</Button>
         </>
       }
     >
-      <div className="space-y-4">
+      <form id="add-book-form" onSubmit={handleAddBook} noValidate className="space-y-4">
         <Field label="Title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Book title" />
         <Field label="Author" type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author name" />
         <Field
@@ -95,7 +104,8 @@ const AddBookPopup = () => {
           onChange={(e) => setCoverImage(e.target.files[0])}
           inputClassName="py-2.5 text-sm text-ink-soft file:mr-4 file:rounded-lg file:border-0 file:bg-brand-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-strong hover:file:bg-orange-100"
         />
-      </div>
+        {error && <p role="alert" className="field-error m-0">{error}</p>}
+      </form>
     </Modal>
   );
 };

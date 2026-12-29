@@ -1,6 +1,6 @@
 import { API_BASE } from "../../config.js";
 import { createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import axios from "../../api/http.js";
 import { toggleAddBookPopup } from "./popUpSlice";
 
 const bookSlice = createSlice({
@@ -9,12 +9,14 @@ const bookSlice = createSlice({
     books: [],
     loading: false,
     error: null,
+    fetchError: null, // stays until the next try, so the page can show it
     message: null,
   },
   reducers: {
     fetchBooksRequest: (state) => {
       state.loading = true;
       state.error = null;
+      state.fetchError = null;
     },
     fetchBooksSuccess: (state, action) => {
       state.loading = false;
@@ -23,6 +25,7 @@ const bookSlice = createSlice({
     fetchBooksFailure: (state, action) => {
       state.loading = false;
       state.error = action.payload;
+      state.fetchError = action.payload;
     },
     addBookRequest: (state) => {
       state.loading = true;
@@ -87,10 +90,7 @@ export const addNewBook = (formData) => async (dispatch) => {
     dispatch(toggleAddBookPopup()); // Close the popup after successful addition
     dispatch(fetchBooks()); // Refresh the book list to show the new book
   } catch (error) {
-    const coverFailed = formData.get?.("coverImage") && error.response?.status >= 500;
-    const message = coverFailed
-      ? "The cover image could not be uploaded. Add the book without a cover, or ask the administrator to check image uploads."
-      : error.response?.data?.message || "Failed to add book";
+    const message = error.response?.data?.message || "Failed to add book";
     dispatch(addBookFailure(message));
   }
 };

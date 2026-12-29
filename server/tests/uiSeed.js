@@ -94,8 +94,9 @@ for (const id of [ids[1], ids[2]]) {
 }
 
 const asStudent = await login("student@example.com", "UiStudent123");
-await call(asStudent, "POST", "/api/borrow/borrow", { bookId: bookIds[0] });
-await call(asStudent, "POST", "/api/borrow/borrow", { bookId: bookIds[1] });
+// Books are issued at the counter, so the Admin records them for the student
+await call(admin, "POST", "/api/borrow/borrow", { bookId: bookIds[0], userId: ids[0] });
+await call(admin, "POST", "/api/borrow/borrow", { bookId: bookIds[1], userId: ids[0] });
 await db.query("UPDATE borrows SET dueDate = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 3 DAY) WHERE bookId = ?", [bookIds[1]]);
 await call(asStudent, "POST", "/api/suggestions", {
   type: "feature",

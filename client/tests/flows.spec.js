@@ -100,11 +100,11 @@ test.describe("admin", () => {
     const response = await answer;
     console.log(`FLOW|cover upload|${response.status()}|${(await response.json()).message}`);
     expect(response.ok()).toBe(false);
-    await toast(page, "The cover image could not be uploaded");
+    await toast(page, "Image upload is not set up on this server");
     await expect(dialog).toBeVisible(); // what was typed is not lost
   });
 
-  test("view and edit a student, book details and borrow dialogs", async ({ page }) => {
+  test("view and edit a student, book details and issue dialogs", async ({ page }) => {
     await openPage(page, "User Base");
     for (const [button, name] of [[/^View Asha/, "dialog view student"], [/^Edit Asha/, "dialog edit student"]]) {
       await page.getByRole("button", { name: button }).click();
@@ -114,7 +114,7 @@ test.describe("admin", () => {
       await page.keyboard.press("Escape");
     }
     await openPage(page, "Catalog");
-    for (const [button, name] of [[/^View details of/, "dialog book details"], [/^Borrow /, "dialog borrow"]]) {
+    for (const [button, name] of [[/^View details of/, "dialog book details"], [/to a student$/, "dialog issue book"]]) {
       await page.getByRole("button", { name: button }).first().click();
       await page.getByRole("dialog").waitFor();
       await expectNoSeriousViolations(page, name);
@@ -161,25 +161,44 @@ test.describe("student", () => {
     }
   });
 
-  test("AI recommendations without a key shows an error", async ({ page }) => {
-    await openPage(page, "Dashboard");
-    // Students see "coming soon" for this page; the request itself is what can be checked
-    const response = await page.request.post("/api/ai/recommend", { data: { genres: ["Science"] } });
-    console.log(`FLOW|ai recommendations|${response.status()}|${(await response.json().catch(() => ({}))).message}`);
-    expect(response.ok()).toBe(false);
+  test("AI Picks says it is not set up", async ({ page }) => {
+    await openPage(page, "AI Picks");
+    await expect(page.getByText("AI recommendations are not set up yet.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get AI Recommendations" })).toBeDisabled();
+    await expectNoSeriousViolations(page, "ai not set up");
   });
 });
 
-test("admin AI page shows the error when recommendations are unavailable", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: AUTH.admin });
-  const page = await context.newPage();
-  await openPage(page, "AI Picks");
-  await page.getByRole("button", { name: "Science" }).click();
-  await page.getByRole("button", { name: "Get AI Recommendations" }).click();
-  await expect(page.getByRole("alert")).toContainText("not available right now");
-  console.log(`FLOW|ai page message|${await page.getByRole("alert").innerText()}`);
-  await expectNoSeriousViolations(page, "ai error");
-  await context.close();
+// The AI service is switched off here, so these tests answer for /ai/status (and /ai/recommend)
+// themselves. They check the screen only; the server's own answers are tested in server/tests.
+test.describe("AI Picks screen", () => {
+  test.use({ storageState: AUTH.student, viewport: { width: 1440, height: 900 } });
+
+  const open = async (page) => {
+    await page.route("**/api/ai/status", (route) => route.fulfill({ json: { success: true, available: true } }));
+    await openPage(page, "AI Picks");
+    await page.getByRole("button", { name: "Science" }).click();
+  };
+
+  test("a refused request shows the server's message", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Get AI Recommendations" }).click();
+    await expect(page.getByRole("alert")).toContainText("not set up on this server");
+    await expectNoSeriousViolations(page, "ai error");
+  });
+
+  test("results say whether each book can be had", async ({ page }) => {
+    const pick = (title, inLibrary, available) => ({ title, author: "A", reason: "R", category: "Science", match: 90, inLibrary, available });
+    await page.route("**/api/ai/recommend", (route) =>
+      route.fulfill({ json: { success: true, recommendations: [pick("One", true, true), pick("Two", true, false), pick("Three", false, false)] } })
+    );
+    await open(page);
+    await page.getByRole("button", { name: "Get AI Recommendations" }).click();
+    for (const label of ["Available", "All copies out", "Not in library"]) {
+      await expect(page.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expectNoSeriousViolations(page, "ai results");
+  });
 });
 
 test("forgot password confirms that a link was sent", async ({ page }) => {

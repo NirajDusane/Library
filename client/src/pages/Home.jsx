@@ -1,28 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 import { useSelector } from "react-redux";
 import Sidebar from "../layout/SideBar";
-import UserDashboard from '../components/UserDashboard';
-import AdminDashboard from '../components/AdminDashBoard';
-import ComingSoon from '../components/ComingSoon';
-import Suggestions from '../components/Suggestions';
-import SuggestionInbox from '../components/SuggestionInbox';
-import BookManagement from '../components/BookManagement';
-import Catalog from '../components/Catalog';
-import Users from '../components/Users';
-import MyBorrowedBooks from '../components/MyBorrowedBooks';
 import Header from '../layout/Header';
-import AIRecommendations from '../components/AIRecommendations';
-import CategoryManagement from '../components/CategoryManagement';
-import LibraryVisits from '../components/LibraryVisits';
-import LibraryCheckIn from '../components/LibraryCheckIn';
-import ProfileRequests from '../components/ProfileRequests';
+import LoadBoundary from '../components/LoadBoundary';
 
-// Pages students cannot use yet; delete an entry to open that page to them
-const COMING_SOON = {
-  books: { tag: "Browse", title: "Library Catalog" },
-  ai: { tag: "AI Powered", title: "Book Recommendations" },
-  "my borrowed books": { tag: "Personal", title: "My Borrowed Books" },
-};
+// Each page's code is downloaded when it is first opened
+const UserDashboard = lazy(() => import('../components/UserDashboard'));
+const AdminDashboard = lazy(() => import('../components/AdminDashBoard'));
+const Suggestions = lazy(() => import('../components/Suggestions'));
+const SuggestionInbox = lazy(() => import('../components/SuggestionInbox'));
+const BookManagement = lazy(() => import('../components/BookManagement'));
+const Catalog = lazy(() => import('../components/Catalog'));
+const Users = lazy(() => import('../components/Users'));
+const MyBorrowedBooks = lazy(() => import('../components/MyBorrowedBooks'));
+const AIRecommendations = lazy(() => import('../components/AIRecommendations'));
+const CategoryManagement = lazy(() => import('../components/CategoryManagement'));
+const LibraryVisits = lazy(() => import('../components/LibraryVisits'));
+const LibraryCheckIn = lazy(() => import('../components/LibraryCheckIn'));
+const ProfileRequests = lazy(() => import('../components/ProfileRequests'));
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -66,10 +61,8 @@ const Home = () => {
 
         {/* CONTENT — no extra padding; each component owns its own */}
         <main id="main-content" tabIndex={-1} className="flex-1 min-h-0 outline-none">
+          <LoadBoundary key={selectedComponent}>
           {(() => {
-            if (user?.role === "user" && COMING_SOON[selectedComponent]) {
-              return <ComingSoon key={selectedComponent} {...COMING_SOON[selectedComponent]} />;
-            }
             switch (selectedComponent) {
               case "dashboard":
                 return user?.role === "user" ? <UserDashboard /> : <AdminDashboard onOpenRequests={openRequests} onOpenVisits={() => selectFromSidebar("visits")} onNavigate={selectFromSidebar} />;
@@ -97,6 +90,7 @@ const Home = () => {
                 return user?.role === "user" ? <UserDashboard /> : <AdminDashboard onOpenRequests={openRequests} onOpenVisits={() => selectFromSidebar("visits")} onNavigate={selectFromSidebar} />;
             }
           })()}
+          </LoadBoundary>
         </main>
 
       </div>

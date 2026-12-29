@@ -68,13 +68,9 @@ const FAQS = [
   { q: "I lost my ID card or a book. What now?", a: "Tell the library staff at the counter. A duplicate ID card costs ₹50, and a lost book is charged at 1.5 times its price." },
 ];
 
-// Footer social links. Only GitHub has an address so far; add the others when known.
-const SOCIAL_ICONS = [
-  { label: "Facebook", path: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" },
-  { label: "Instagram", d: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z M17.5 6.5h.01 M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z" },
-  { label: "LinkedIn", d: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" },
-  { label: "Twitter", path: "M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" },
-  { label: "YouTube", path: "M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" },
+// Footer social links. Only icons with a real address are listed: add the college's
+// Facebook, Instagram, LinkedIn, X or YouTube here once their addresses are known.
+const SOCIAL_LINKS = [
   {
     label: "GitHub",
     href: "https://github.com/Vinayak-Parihar",
@@ -82,15 +78,14 @@ const SOCIAL_ICONS = [
   },
 ];
 
-const SocialIcon = ({ label, href, path, d }) => {
-  const Tag = href ? "a" : "span";
-  const linkProps = href
-    ? { href, "aria-label": label, title: label, target: "_blank", rel: "noopener noreferrer" }
-    : { "aria-hidden": true };
-  return (
-  <Tag
-    {...linkProps}
-    className={`hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 transition-colors duration-200 group ${href ? "hover:bg-orange-500" : ""}`}
+const SocialIcon = ({ label, href, path }) => (
+  <a
+    href={href}
+    aria-label={`${label} (opens in a new tab)`}
+    title={label}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="hit-44 group flex h-8 w-8 items-center justify-center rounded-full bg-white/5 transition-colors duration-200 hover:bg-orange-500"
   >
     <svg
       aria-hidden="true"
@@ -100,14 +95,12 @@ const SocialIcon = ({ label, href, path, d }) => {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`h-3.5 w-3.5 text-gray-500 ${href ? "group-hover:text-white" : ""}`}
+      className="h-3.5 w-3.5 text-gray-400 group-hover:text-white"
     >
-      {path && <path d={path} />}
-      {d && d.split(" M").map((seg, i) => <path key={i} d={i === 0 ? seg : "M" + seg} />)}
+      <path d={path} />
     </svg>
-  </Tag>
-  );
-};
+  </a>
+);
 
 const NAV = [
   ["About", "#about"],
@@ -406,7 +399,7 @@ const LandingPage = () => {
               {COLLEGE.trust}<br />{COLLEGE.affiliation}
             </p>
             <div className="flex flex-wrap gap-3 mt-6">
-              {SOCIAL_ICONS.map((icon) => <SocialIcon key={icon.label} {...icon} />)}
+              {SOCIAL_LINKS.map((icon) => <SocialIcon key={icon.label} {...icon} />)}
             </div>
           </div>
           <div>

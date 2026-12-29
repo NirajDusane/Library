@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BookA, Search, Eye, BookOpen, Plus, X, Library } from "lucide-react";
+import { BookA, Eye, BookOpen, Plus, RefreshCw } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { toggleReadBookPopup, toggleRecordBookPopup, toggleAddBookPopup } from "../store/slices/popUpSlice";
 import toast from "react-hot-toast";
@@ -7,7 +7,7 @@ import { fetchAllBorrows, resetBorrowSlice } from "../store/slices/borrowSlice";
 import { fetchBooks, resetBookSlice } from "../store/slices/bookSlice";
 
 import AddBookPopup from "../popups/AddBookPopup";
-import RecordBookPopup from "../popups/RecordBookPopup";
+import IssueBookPopup from "../popups/IssueBookPopup";
 import ReadBookPopup from "../popups/ReadBookPopup";
 import useDebouncedValue from "../hooks/useDebouncedValue";
 
@@ -19,16 +19,27 @@ import Button from "./ui/Button";
 import EmptyState from "./ui/EmptyState";
 import StatChips from "./ui/StatChips";
 import Spinner from "./ui/Spinner";
+// Columns left out beside the side menu on tablets and small laptops, so Status and the buttons
+// stay on screen. The author moves under the title; "View details" shows the rest.
+const HIDDEN_WHEN_NARROW = {
+  "#": "md:max-xl:hidden",
+  Author: "md:max-xl:hidden",
+  Price: "md:max-xl:hidden",
+  Qty: "md:max-xl:hidden",
+  Category: "md:max-lg:hidden",
+};
+const TIGHT = "md:max-lg:px-2.5!"; // less padding on tablets
+
 const BookManagement = () => {
   const dispatch = useDispatch();
 
-  const { loading, error, message, books = [] } = useSelector((state) => state.books || {});
+  const { loading, error, fetchError, message, books = [] } = useSelector((state) => state.books || {});
   const { isAuthenticated, user } = useSelector((state) => state.auth || {});
   const { recordBookPopup, readBookPopup, addBookPopup } = useSelector((state) => state.popup || {});
   const { error: borrowError, message: borrowMessage } = useSelector((state) => state.borrow || {});
 
   const [readBook, setReadBook] = useState({});
-  const [borrowBookId, setBorrowBookId] = useState("");
+  const [issuingBook, setIssuingBook] = useState(null);
   const [searchedKeyword, setSearchedKeyword] = useState("");
   const [mounted, setMounted] = useState(false);
 
@@ -40,8 +51,8 @@ const BookManagement = () => {
     dispatch(toggleReadBookPopup());
   };
 
-  const openRecordBookPopup = (bookId) => {
-    setBorrowBookId(bookId);
+  const openIssueBookPopup = (book) => {
+    setIssuingBook(book);
     dispatch(toggleRecordBookPopup());
   };
 
@@ -67,8 +78,9 @@ const BookManagement = () => {
 
   const keyword = useDebouncedValue(searchedKeyword);
   const searchedBooks = books.filter((book) =>
-    book.title?.toLowerCase().includes(keyword.toLowerCase())
+    [book.title, book.author].some((value) => value?.toLowerCase().includes(keyword.trim().toLowerCase()))
   );
+  const loadFailed = fetchError && books.length === 0;
 
   const available = books.filter((b) => b.quantity > 0).length;
   const outOfStock = books.filter((b) => b.quantity === 0).length;
@@ -80,7 +92,7 @@ const BookManagement = () => {
         <PageHeader
           eyebrow={isAdmin ? "Admin" : "Student"}
           title={isAdmin ? "Book Management" : "Library Catalog"}
-          subtitle={isAdmin ? "Manage and view all available books in the library" : "Browse all books available for borrowing"}
+          subtitle={isAdmin ? "Manage books and issue them to students" : "See what the library has. To borrow a book, ask at the library counter."}
         />
 
         {/* ── Stat chips + controls row ── */}
@@ -113,8 +125,8 @@ const BookManagement = () => {
             <SearchBox
               value={searchedKeyword}
               onChange={setSearchedKeyword}
-              placeholder="Search by title…"
-              label="Search books by title"
+              placeholder="Title or author…"
+              label="Search books by title or author"
               className="w-full sm:w-64"
             />
 
@@ -147,6 +159,7 @@ const BookManagement = () => {
                   {["#", "Book", "Author", "Category", "Price", "Qty", "Status", "Actions"].map((h) => (
                     <th
                       key={h}
+                      className={`${HIDDEN_WHEN_NARROW[h] || ""} ${TIGHT}`}
                       style={{
                         padding: "12px 18px", textAlign: "left",
                         fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)",
@@ -160,10 +173,23 @@ const BookManagement = () => {
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
+                {loading && books.length === 0 ? (
                   <tr>
                     <td colSpan={8} style={{ padding: "60px 0", textAlign: "center" }}>
                       <Spinner className="py-0" />
+                    </td>
+                  </tr>
+                ) : loadFailed ? (
+                  <tr>
+                    <td colSpan={8}>
+                      <div role="alert">
+                        <EmptyState
+                          icon={RefreshCw}
+                          title="The books could not be loaded"
+                          description={fetchError}
+                          action={<Button onClick={() => dispatch(fetchBooks())}>Try again</Button>}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ) : searchedBooks.length === 0 ? (
@@ -186,12 +212,12 @@ const BookManagement = () => {
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     >
                       {/* # */}
-                      <td data-label="#" data-hide-sm style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
+                      <td data-label="#" data-hide-sm className={HIDDEN_WHEN_NARROW["#"]} style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
                         {index + 1}
                       </td>
 
                       {/* Book */}
-                      <td data-label="Book" data-primary style={{ padding: "14px 18px" }}>
+                      <td data-label="Book" data-primary className={TIGHT} style={{ padding: "14px 18px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                           <div style={{ width: 36, height: 50, borderRadius: 6, overflow: "hidden", flexShrink: 0, border: `1px solid ${C.border}`, boxShadow: "2px 2px 8px rgba(0,0,0,0.1)" }}>
                             {book.coverImage?.url ? (
@@ -207,19 +233,22 @@ const BookManagement = () => {
                               </div>
                             )}
                           </div>
-                          <p style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 160 }}>
-                            {book.title}
-                          </p>
+                          <div style={{ minWidth: 0 }}>
+                            <p style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 160 }}>
+                              {book.title}
+                            </p>
+                            <p className="m-0 mt-0.5 hidden max-w-40 truncate text-xs text-ink-soft md:max-xl:block">{book.author}</p>
+                          </div>
                         </div>
                       </td>
 
                       {/* Author */}
-                      <td data-label="Author" style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textMuted, whiteSpace: "nowrap" }}>
+                      <td data-label="Author" className={HIDDEN_WHEN_NARROW.Author} style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textMuted, minWidth: 150 }}>
                         {book.author}
                       </td>
 
                       {/* Category */}
-                      <td data-label="Category" style={{ padding: "14px 18px" }}>
+                      <td data-label="Category" className={HIDDEN_WHEN_NARROW.Category} style={{ padding: "14px 18px" }}>
                         <span style={{
                           display: "inline-block",
                           padding: "4px 10px",
@@ -238,14 +267,14 @@ const BookManagement = () => {
                       </td>
 
                       {/* Price */}
-                      <td data-label="Price" style={{ padding: "14px 18px" }}>
+                      <td data-label="Price" className={HIDDEN_WHEN_NARROW.Price} style={{ padding: "14px 18px" }}>
                         <span style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
                           ₹{book.price}
                         </span>
                       </td>
 
                       {/* Qty */}
-                      <td data-label="Qty" style={{ padding: "14px 18px" }}>
+                      <td data-label="Qty" className={HIDDEN_WHEN_NARROW.Qty} style={{ padding: "14px 18px" }}>
                         <span style={{
                           fontSize: "var(--fs-body)",
                           fontWeight: 500,
@@ -257,7 +286,7 @@ const BookManagement = () => {
                       </td>
 
                       {/* Status */}
-                      <td data-label="Status" style={{ padding: "14px 18px" }}>
+                      <td data-label="Status" className={TIGHT} style={{ padding: "14px 18px" }}>
                         {book.quantity > 0 ? (
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: C.successTint, color: C.success, border: `1px solid ${C.successLine}`, borderRadius: "var(--radius-sm)", fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-label)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                             <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.green, display: "inline-block", animation: "pulse 2s infinite" }} />
@@ -272,7 +301,7 @@ const BookManagement = () => {
                       </td>
 
                       {/* Actions */}
-                      <td data-label="Actions" data-actions style={{ padding: "14px 18px" }}>
+                      <td data-label="Actions" data-actions className={TIGHT} style={{ padding: "14px 18px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "flex-end" }}>
                           {/* View */}
                           <button
@@ -285,17 +314,19 @@ const BookManagement = () => {
                             <Eye size={14} aria-hidden="true" />
                           </button>
 
-                          {/* Borrow */}
-                          <button
-                            type="button"
-                            onClick={() => openRecordBookPopup(book._id)}
-                            disabled={book.quantity === 0}
-                            title={book.quantity === 0 ? "Out of stock" : "Borrow book"}
-                            aria-label={book.quantity === 0 ? `${book.title} is out of stock` : `Borrow ${book.title}`}
-                            className="btn btn-primary btn-icon btn-sm"
-                          >
-                            <BookOpen size={14} aria-hidden="true" />
-                          </button>
+                          {/* Issue to a student (books are handed out at the counter) */}
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => openIssueBookPopup(book)}
+                              disabled={book.quantity === 0}
+                              title={book.quantity === 0 ? "Out of stock" : "Issue to a student"}
+                              aria-label={book.quantity === 0 ? `${book.title} is out of stock` : `Issue ${book.title} to a student`}
+                              className="btn btn-primary btn-icon btn-sm"
+                            >
+                              <BookOpen size={14} aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -323,7 +354,7 @@ const BookManagement = () => {
       </div>
 
       {addBookPopup && <AddBookPopup />}
-      {recordBookPopup && <RecordBookPopup bookId={borrowBookId} />}
+      {recordBookPopup && issuingBook && <IssueBookPopup book={issuingBook} />}
       {readBookPopup && <ReadBookPopup book={readBook} />}
 
       <style>{`

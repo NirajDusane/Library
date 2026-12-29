@@ -20,6 +20,8 @@ export default defineConfig({
     ...device,
     browserName: process.env.UI_BROWSER || device?.defaultBrowserType || "chromium",
     reducedMotion: "reduce",
+    // The offline-page service worker hides requests from page.route() in WebKit
+    serviceWorkers: "block",
     trace: "retain-on-failure",
   },
   webServer: {

@@ -27,11 +27,13 @@ const ReturnBookPopup = ({ borrowId, email }) => {
       footer={
         <>
           <Button variant="outline" onClick={close}>Cancel</Button>
-          <Button onClick={handleReturnBook}>Confirm Return</Button>
+          <Button type="submit" form="return-form">Confirm Return</Button>
         </>
       }
     >
-      <Field label="Borrower email" type="email" value={email || ""} readOnly inputClassName="bg-cream" />
+      <form id="return-form" onSubmit={handleReturnBook}>
+        <Field label="Borrower email" type="email" value={email || ""} readOnly inputClassName="bg-cream" />
+      </form>
     </Modal>
   );
 };

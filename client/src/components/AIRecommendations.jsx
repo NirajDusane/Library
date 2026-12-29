@@ -1,7 +1,8 @@
 import { API_BASE } from "../config.js";
-import React, { useState } from "react";
+import axios from "../api/http.js";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Sparkles, BookOpen, Wand2, CheckCircle2, XCircle } from "lucide-react";
+import { Sparkles, BookOpen, Wand2, CheckCircle2, XCircle, Info } from "lucide-react";
 
 import PageHeader from "./ui/PageHeader";
 
@@ -12,12 +13,26 @@ import EmptyState from "./ui/EmptyState";
 const GENRES = ["Fiction", "Non-Fiction", "Self-Help", "Technology", "Science", "History", "Biography"];
 
 const AIRecommendations = () => {
-  const { books = [] } = useSelector((state) => state.books);
+  const role = useSelector((state) => state.auth.user?.role);
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [userInput, setUserInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [error, setError] = useState("");
+
+  // False once the server says no AI service is configured; unknown counts as available
+  const [isSetUp, setIsSetUp] = useState(true);
+
+  useEffect(() => {
+    let current = true;
+    axios
+      .get(`${API_BASE}/ai/status`)
+      .then(({ data }) => current && setIsSetUp(data.available))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, []);
 
   const toggleGenre = (genre) => {
     setSelectedGenres((prev) =>
@@ -25,8 +40,10 @@ const AIRecommendations = () => {
     );
   };
 
-  const getRecommendations = async () => {
-    if (!userInput && selectedGenres.length === 0) {
+  const getRecommendations = async (event) => {
+    event.preventDefault();
+    if (loading || !isSetUp) return;
+    if (!userInput.trim() && selectedGenres.length === 0) {
       setError("Please describe what you're looking for or select at least one genre.");
       return;
     }
@@ -34,23 +51,11 @@ const AIRecommendations = () => {
     setError("");
     setRecommendations([]);
 
-    const libraryTitles = books.map((b) => b.title).join(", ");
-
     try {
-      const response = await fetch(`${API_BASE}/ai/recommend`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ genres: selectedGenres, userInput, libraryBooks: libraryTitles }),
-      });
-      const data = await response.json().catch(() => ({}));
-      // A server error carries the AI service's own text, which means nothing to a reader
-      if (response.status >= 500 || !data.success) {
-        throw new Error(response.status < 500 && data.message ? data.message : "Recommendations are not available right now. Please try again later.");
-      }
+      const { data } = await axios.post(`${API_BASE}/ai/recommend`, { genres: selectedGenres, userInput });
       setRecommendations(data.recommendations);
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      setError(err.response?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -78,13 +83,25 @@ const AIRecommendations = () => {
     <div className="page min-h-full bg-cream">
       {/* ── Page header ── */}
       <PageHeader
+        eyebrow={role === "admin" ? "Admin" : "Student"}
         title="Book Recommendations"
-        subtitle="Tell the AI what you enjoy and get personalized picks from our library"
+        subtitle="Tell the AI what you enjoy. It suggests books and shows which ones the library has."
       />
+
+      {!isSetUp && (
+        <div role="status" className="mb-5 flex gap-3 rounded-xl border border-orange-200 bg-brand-tint px-4 py-3 text-brand-strong">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="m-0 text-sm">
+            <strong>AI recommendations are not set up yet.</strong> Meanwhile, you can search all books on the Catalog page.
+          </p>
+        </div>
+      )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[320px_1fr]">
         {/* ── Input panel ── */}
-        <div
+        <form
+          onSubmit={getRecommendations}
+          noValidate
           style={{
             background: C.bgCard,
             border: `1.5px solid ${C.border}`,
@@ -129,6 +146,7 @@ const AIRecommendations = () => {
             label="What are you looking for?"
             as="textarea"
             rows={5}
+            maxLength={500}
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
             placeholder="e.g. Something motivating about productivity, similar to Atomic Habits..."
@@ -143,10 +161,10 @@ const AIRecommendations = () => {
           )}
 
           {/* CTA */}
-          <Button size="lg" block icon={Sparkles} loading={loading} onClick={getRecommendations}>
+          <Button type="submit" size="lg" block icon={Sparkles} loading={loading} disabled={!isSetUp}>
             {loading ? "Analyzing preferences…" : "Get AI Recommendations"}
           </Button>
-        </div>
+        </form>
 
         {/* ── Results panel ── */}
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -313,7 +331,7 @@ const AIRecommendations = () => {
                         }}
                       >
                         <CheckCircle2 size={9} color={C.success} />
-                        In Library
+                        Available
                       </span>
                     ) : (
                       <span
@@ -334,7 +352,7 @@ const AIRecommendations = () => {
                         }}
                       >
                         <XCircle size={9} color={C.textFaint} />
-                        Not Available
+                        {book.inLibrary ? "All copies out" : "Not in library"}
                       </span>
                     )}
                   </div>

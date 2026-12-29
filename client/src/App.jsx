@@ -1,18 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUser } from './store/slices/authSlice';
 import { fetchBooks } from './store/slices/bookSlice';
 
-import Home from './pages/Home';
-import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import SetPassword from './pages/SetPassword';
 import LandingPage from './pages/LandingPage';
-import Scan from './pages/Scan';
+import LoadBoundary from './components/LoadBoundary';
 import { safeNext } from './utils/safeNext';
+
+// The landing page is what a visitor sees first, so it ships with the app.
+// Every other page is downloaded when it is first opened.
+const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const SetPassword = lazy(() => import('./pages/SetPassword'));
+const Scan = lazy(() => import('./pages/Scan'));
 
 // FIX: All guards read `initializing` and return null (blank) while getUser()
 // is still in flight. Without this, a logged-in user hitting refresh briefly
@@ -81,7 +85,9 @@ const AppRoutes = () => {
 const App = () => {
   return (
     <Router>
-      <AppRoutes />
+      <LoadBoundary className="min-h-screen items-center">
+        <AppRoutes />
+      </LoadBoundary>
       <Toaster
         position="bottom-right"
         toastOptions={{

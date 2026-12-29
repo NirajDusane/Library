@@ -1,7 +1,7 @@
 // Camera scan of the door QR code, then the result. Used by the popup and the /scan page
-import React, { useCallback, useEffect, useState } from "react";
+import React, { lazy, useCallback, useEffect, useState } from "react";
 import { LogIn, LogOut, XCircle } from "lucide-react";
-import QrScanner from "./QrScanner";
+import LoadBoundary from "./LoadBoundary";
 import { LIBRARY_SCANNED, errorMessage, formatTime, scanLibrary, tokenFromQr } from "../api/library";
 
 import Button from "./ui/Button";
@@ -21,6 +21,9 @@ const ANIMATION = `
     .scan-tick { animation: none; stroke-dashoffset: 0 }
   }
 `;
+
+// The camera and QR reading code is only needed once someone scans
+const QrScanner = lazy(() => import("./QrScanner"));
 
 
 const Success = ({ entered, time, onDone }) => {
@@ -98,7 +101,11 @@ const ScanFlow = ({ onDone, restartOnReturn = false, titleClass = "text-center" 
         {result.step === "camera" ? "Scan the QR code on the library door" : ""}
       </p>
 
-      {result.step === "camera" && <QrScanner key={run} onResult={handleResult} />}
+      {result.step === "camera" && (
+        <LoadBoundary key={run} className="py-10">
+          <QrScanner onResult={handleResult} />
+        </LoadBoundary>
+      )}
 
       {result.step === "saving" && (
         <div className="flex flex-col items-center gap-3 py-10" role="status">

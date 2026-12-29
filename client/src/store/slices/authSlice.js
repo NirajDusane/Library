@@ -1,6 +1,6 @@
 import { API_BASE } from "../../config.js";
 import { createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import axios from "../../api/http.js";
 
 const initialState = {
   loading: false,

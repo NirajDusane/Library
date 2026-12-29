@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import axios from "axios";
+import axios from "../api/http.js";
 import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { API_BASE } from "../config.js";
 import { AuthShell, AuthHeading, AuthField, authLink } from "../components/auth/AuthShell";
