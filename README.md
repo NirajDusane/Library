@@ -51,7 +51,6 @@ A full-stack Library Management System built with React, Node.js/Express and MyS
 ShelfSync/
 ├── client/                   # React Frontend
 │   ├── src/
-│   │   ├── assets/
 │   │   ├── components/       # BookManagement, UserDashboard, etc.
 │   │   ├── layout/           # Sidebar, Header
 │   │   ├── pages/            # Home, Login, SetPassword
@@ -164,7 +163,18 @@ npm run lint
 - `npm run build` runs the Vite production build.
 - `npm run lint` runs ESLint against the frontend source.
 
-The frontend package does not define a test script.
+
+
+### Browser tests (accessibility, keyboard, layout)
+
+From the `client/` directory, with MySQL or MariaDB running:
+
+```bash
+npx playwright install chromium   # once
+npm run test:ui
+```
+
+They build the app, start it on the throwaway database `shelfsync_ui_test` (dropped and recreated each run, with email, uploads and AI switched off) and check every page with axe-core, plus keyboard use and layout from 360 px to 1440 px. Set `UI_SCREENSHOTS=<folder>` to save a screenshot of each page. GitHub Actions runs the same checks (`.github/workflows/checks.yml`).
 
 ### Backend tests
 
