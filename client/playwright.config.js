@@ -14,7 +14,8 @@ export default defineConfig({
   globalSetup: "./tests/global-setup.js",
   workers: 1, // the tests share one database
   timeout: 60000,
-  reporter: [["list"]],
+  // On GitHub each failure is also written on the run page, with the test name and reason
+  reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...device,
