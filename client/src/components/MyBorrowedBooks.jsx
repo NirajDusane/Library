@@ -180,7 +180,9 @@ const MyBorrowedBooks = () => {
                         {/* Book */}
                         <td data-label="Book" data-primary className={TIGHT} style={{ padding: "14px 18px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                            {/* No cover on tablets: the four columns left have no room for it */}
                             <div
+                              className="md:max-lg:hidden"
                               style={{
                                 width: 36,
                                 height: 50,

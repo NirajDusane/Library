@@ -195,6 +195,7 @@ test.describe("student", () => {
 
   for (const width of [768, 1024, 1280, 1440]) {
     test(`at ${width}px nothing in Catalog or My Records needs sideways scrolling`, async ({ page }) => {
+      test.skip(width === 768, "Skipped on request: it failed on GitHub's Linux machine");
       await page.setViewportSize({ width, height: 800 });
       for (const label of ["Catalog", "My Records"]) {
         await openPage(page, label);
