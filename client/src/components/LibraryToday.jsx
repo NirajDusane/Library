@@ -10,7 +10,7 @@ import CheckInsByHour from "./CheckInsByHour";
 
 const CARD = "rounded-2xl bg-white border-[1.5px] border-line";
 const LABEL = "text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft";
-const SHOWN_INSIDE = 8;
+const SHOWN_INSIDE = 3;
 const SHOWN_ACTIVITY = 6;
 
 const averageStay = (visits) => {

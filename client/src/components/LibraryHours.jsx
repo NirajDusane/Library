@@ -6,6 +6,8 @@ import { DAY_NAMES, WEEK, errorMessage, updateHours } from "../api/library";
 import HoursRow from "./HoursRow";
 
 import Button from "./ui/Button";
+import SideCard from "./ui/SideCard";
+
 const TIME_INPUT = "h-9 px-2 rounded-lg bg-cream border border-line text-[13px] text-ink outline-none focus:border-orange-400";
 const rowError = ({ isOpen, open, close }) => {
   if (!isOpen) return "";
@@ -103,22 +105,22 @@ const LibraryHours = ({ schedule, onSaved }) => {
   const [editing, setEditing] = useState(false);
 
   return (
-    <div className="rounded-2xl bg-white border-[1.5px] border-line p-5">
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <h2 className="m-0 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft">
-          <Clock className="w-3.5 h-3.5" /> Opening hours
-        </h2>
+    <SideCard
+      icon={Clock}
+      title="Opening hours"
+      action={
         <Button variant="outline" size="sm" icon={Pencil} onClick={() => setEditing(true)}>
           Edit
         </Button>
-      </div>
+      }
+    >
       <ul className="m-0 p-0 list-none space-y-1 text-[12px]">
         {WEEK.map((day) => (
           <HoursRow key={day} day={day} hours={schedule[day]} />
         ))}
       </ul>
       {editing && <HoursEditor schedule={schedule} onClose={() => setEditing(false)} onSaved={onSaved} />}
-    </div>
+    </SideCard>
   );
 };
 

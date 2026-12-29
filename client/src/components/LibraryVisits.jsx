@@ -1,22 +1,26 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import QRCode from "qrcode";
 import {
-  Check, LogOut, RefreshCw, Download, Printer, QrCode, CalendarOff, Trash2, Plus, DoorOpen, DoorClosed,
+  Check, LogOut, RefreshCw, Download, Printer, QrCode, DoorOpen, DoorClosed,
 } from "lucide-react";
 import {
-  fetchVisits, checkoutVisit, fetchQrToken, rotateQrToken, fetchHolidays, addHoliday, deleteHoliday,
-  errorMessage, formatTime, formatDate, formatDuration, todayIST, scanUrl, hoursText, groupHours, dayRange, closedText, to12h,
+  fetchVisits, checkoutVisit, fetchQrToken, rotateQrToken,
+  errorMessage, formatTime, formatDate, formatDuration, scanUrl, hoursText, groupHours, dayRange, closedText, to12h,
 } from "../api/library";
 import useDebouncedValue from "../hooks/useDebouncedValue";
 import LibraryHours from "./LibraryHours";
+import LibraryHolidays from "./LibraryHolidays";
+import Modal from "../popups/Modal";
+import { Pagination } from "./ProfileRequests";
+import { PAGE_SIZES } from "../constants/paging";
 
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import Tabs from "./ui/Tabs";
 import SearchBox from "./ui/SearchBox";
 import EmptyState from "./ui/EmptyState";
-import Field from "./ui/Field";
+import SideCard from "./ui/SideCard";
 import Spinner from "./ui/Spinner";
 const METHOD_BADGE = {
   scan: { label: "Scanned", cls: "bg-cream-deep text-ink-soft border-line" },
@@ -25,7 +29,6 @@ const METHOD_BADGE = {
 };
 
 const card = "rounded-2xl bg-white border-[1.5px] border-line";
-const label = "text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft";
 
 // Canvas text does not wait for web fonts: it would draw with a fallback font if Figtree
 // (or Gelasio, the Georgia stand-in on devices without Georgia) were still downloading.
@@ -148,12 +151,6 @@ const DoorQr = ({ schedule }) => {
     };
   }, [url, hours]);
 
-  useEffect(() => {
-    if (!confirming) return;
-    const t = setTimeout(() => setConfirming(false), 5000);
-    return () => clearTimeout(t);
-  }, [confirming]);
-
   const rotate = async () => {
     setConfirming(false);
     try {
@@ -176,16 +173,23 @@ const DoorQr = ({ schedule }) => {
   };
 
   return (
-    <div className={`${card} p-5`}>
-      <h2 className={`${label} flex items-center gap-2 mb-4`}><QrCode className="w-3.5 h-3.5" /> Door QR code</h2>
+    <SideCard
+      icon={QrCode}
+      title="Door QR"
+      action={
+        <Button variant="outline" size="sm" icon={RefreshCw} onClick={() => setConfirming(true)}>
+          New code
+        </Button>
+      }
+    >
       {image ? (
         <img src={image} alt="Library door QR code" className="w-48 h-48 mx-auto rounded-xl border border-line" />
       ) : (
         <div className="w-48 h-48 mx-auto rounded-xl bg-cream-deep animate-pulse" />
       )}
-      <p className="text-[12px] text-ink-soft text-center break-all mt-3">{url}</p>
+      <p className="m-0 mt-3 text-[12px] text-ink-soft text-center break-all">{url}</p>
       {url.includes("localhost") && (
-        <p className="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+        <p className="m-0 mt-3 text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
           This QR points to localhost, which phones cannot open. Open this page from the address phones use (for example your computer's Wi-Fi IP) before printing.
         </p>
       )}
@@ -194,109 +198,37 @@ const DoorQr = ({ schedule }) => {
           href={poster || undefined}
           download="pcmcs-library-qr.png"
           aria-disabled={!poster}
-          className="btn btn-outline"
+          className="btn btn-outline btn-sm"
         >
           <Download className="h-4 w-4" aria-hidden="true" /> Download
         </a>
-        <Button variant="outline" icon={Printer} onClick={print} disabled={!poster}>
+        <Button variant="outline" size="sm" icon={Printer} onClick={print} disabled={!poster}>
           Print
         </Button>
       </div>
-      <Button
-        variant={confirming ? "danger" : "ghost"}
-        block
-        className="mt-2 !whitespace-normal py-2 text-center !normal-case !tracking-normal"
-        onClick={() => (confirming ? rotate() : setConfirming(true))}
-      >
-        {confirming ? "Click again: the printed QR will stop working" : "Create new QR code"}
-      </Button>
-    </div>
-  );
-};
-
-// ─── Holidays card ──────────────────────────────────────────────────────────
-const Holidays = () => {
-  const [holidays, setHolidays] = useState([]);
-  const [date, setDate] = useState("");
-  const [reason, setReason] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const load = useCallback(() => {
-    fetchHolidays()
-      .then((d) => setHolidays(d.holidays))
-      .catch((e) => toast.error(errorMessage(e, "Could not load holidays")));
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const d = await addHoliday(date, reason);
-      toast.success(d.message);
-      setDate("");
-      setReason("");
-      load();
-    } catch (err) {
-      toast.error(errorMessage(err, "Could not add holiday"));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const remove = async (id) => {
-    try {
-      await deleteHoliday(id);
-      setHolidays((list) => list.filter((h) => h.id !== id));
-    } catch (err) {
-      toast.error(errorMessage(err, "Could not remove holiday"));
-    }
-  };
-
-  return (
-    <div className={`${card} p-5`}>
-      <h2 className={`${label} mb-4 flex items-center gap-2`}><CalendarOff className="h-3.5 w-3.5" aria-hidden="true" /> Holidays</h2>
-      <form onSubmit={submit} className="mb-4 space-y-3">
-        <Field label="Date" type="date" required min={todayIST()} value={date} onChange={(e) => setDate(e.target.value)} />
-        <div className="flex items-end gap-2">
-          <Field
-            label="Reason"
-            type="text"
-            required
-            maxLength={100}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="e.g. Diwali"
-            className="min-w-0 flex-1"
-          />
-          <Button type="submit" iconOnly loading={saving} aria-label="Add holiday" className="mb-px shrink-0">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </div>
-      </form>
-      {holidays.length === 0 ? (
-        <EmptyState icon={CalendarOff} compact title="No upcoming holidays" />
-      ) : (
-        <ul className="space-y-1.5">
-          {holidays.map((h) => (
-            <li key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cream text-[12px]">
-              <span className="min-w-0">
-                <b className="text-ink">{formatDate(h.date)}</b>
-                <span className="text-ink-soft"> · {h.reason}</span>
-              </span>
-              <button type="button" onClick={() => remove(h.id)} aria-label={`Remove ${h.reason}`} className="btn btn-ghost btn-icon btn-sm shrink-0 hover:!text-danger">
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
+      {confirming && (
+        <Modal
+          title="Create a new QR code?"
+          icon={<QrCode className="h-6 w-6" />}
+          onClose={() => setConfirming(false)}
+          size="sm"
+          footer={
+            <>
+              <Button variant="outline" data-autofocus onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button variant="danger" onClick={rotate}>Create new code</Button>
+            </>
+          }
+        >
+          <p className="m-0 text-[14px] text-ink">
+            The QR code printed on the door will stop working. Print the new one and put it up in its place.
+          </p>
+        </Modal>
       )}
-    </div>
+    </SideCard>
   );
 };
+
+const PAGE_SIZE_KEY = "visitsPerPage";
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 const LibraryVisits = () => {
@@ -307,6 +239,12 @@ const LibraryVisits = () => {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query);
   const [refreshing, setRefreshing] = useState(false);
+  const [paging, setPaging] = useState({ list: "", page: 1 });
+  const [limit, setLimit] = useState(() => {
+    const saved = Number(localStorage.getItem(PAGE_SIZE_KEY));
+    return PAGE_SIZES.includes(saved) ? saved : 10;
+  });
+  const tableTop = useRef(null);
 
   const load = useCallback(
     () =>
@@ -371,6 +309,24 @@ const LibraryVisits = () => {
   ).sort((a, b) => b.minutes - a.minutes);
   const minutesText = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
   const rowCount = filter === "students" ? studentRows.length : shown.length;
+
+  // Another day, filter or search is another list, so it starts at page 1 (set while
+  // rendering). The page also moves back if the list shrinks under it, as when the last
+  // "Inside" student leaves.
+  const list = `${date}|${filter}|${q}`;
+  if (paging.list !== list) setPaging({ list, page: 1 });
+  const page = Math.min(paging.list === list ? paging.page : 1, Math.max(1, Math.ceil(rowCount / limit)));
+  const onThisPage = (rows) => rows.slice((page - 1) * limit, page * limit);
+
+  const goToPage = (next) => {
+    setPaging({ list, page: next });
+    tableTop.current?.scrollIntoView({ block: "nearest" });
+  };
+  const changeLimit = (size) => {
+    localStorage.setItem(PAGE_SIZE_KEY, String(size));
+    setLimit(size);
+    setPaging({ list, page: 1 });
+  };
 
   // Summary chips double as filters. "Inside now" always means today.
   const pickChip = (key) => {
@@ -449,7 +405,7 @@ const LibraryVisits = () => {
 
       <div className="grid gap-5 xl:grid-cols-[1fr_280px]">
         {/* Visits table */}
-        <div className={`${card} overflow-hidden self-start`}>
+        <div ref={tableTop} className={`${card} overflow-hidden self-start scroll-mt-4`}>
           <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-line">
             <Tabs
               label="Filter visits"
@@ -491,7 +447,7 @@ const LibraryVisits = () => {
                     />
                   </td></tr>
                 ) : filter === "students" ? (
-                  studentRows.map((r) => (
+                  onThisPage(studentRows).map((r) => (
                     <tr key={r.user.id} className="border-t border-line hover:bg-cream">
                       <td data-label="Student" data-primary className="px-4 py-3">
                         <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{r.user.name}</p>
@@ -514,7 +470,7 @@ const LibraryVisits = () => {
                     </tr>
                   ))
                 ) : (
-                  shown.map((v) => (
+                  onThisPage(shown).map((v) => (
                     <tr key={v.id} className="border-t border-line hover:bg-cream">
                       <td data-label="Student" data-primary className="px-4 py-3">
                         <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{v.user.name}</p>
@@ -551,12 +507,16 @@ const LibraryVisits = () => {
               </tbody>
             </table>
           </div>
+
+          {rowCount > PAGE_SIZES[0] && (
+            <Pagination page={page} limit={limit} total={rowCount} onPage={goToPage} onLimit={changeLimit} className="px-4 border-t border-line" />
+          )}
         </div>
 
         <div className="space-y-5">
           {status && <LibraryHours schedule={status.schedule} onSaved={load} />}
           <DoorQr schedule={status?.schedule} />
-          <Holidays />
+          <LibraryHolidays />
         </div>
       </div>
     </div>

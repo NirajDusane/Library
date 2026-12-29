@@ -43,9 +43,13 @@ test.describe("admin", () => {
   test("add and remove a holiday", async ({ page }) => {
     await openPage(page, "Library Visits");
     const date = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-    await page.getByLabel("Date", { exact: true }).fill(date);
-    await page.getByLabel("Reason").fill("Browser test day");
     await page.getByRole("button", { name: "Add holiday" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add holiday" });
+    await expectNoSeriousViolations(page, "dialog add holiday");
+    await dialog.getByLabel("Date").fill(date);
+    await dialog.getByLabel("Reason").fill("Browser test day");
+    await dialog.getByRole("button", { name: "Add holiday" }).click();
+    await expect(dialog).toHaveCount(0);
     const remove = page.getByRole("button", { name: "Remove Browser test day" });
     await expect(remove).toBeVisible();
     await remove.click();

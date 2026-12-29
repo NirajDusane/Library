@@ -27,20 +27,25 @@ const CheckInsByHour = ({ visits }) => {
   const busiest = data.reduce((best, point, i) => (point.value > data[best].value ? i : best), 0);
   const selected = Math.min(picked ?? busiest, data.length - 1);
 
+  const { label, value } = data[selected];
+
   return (
-    <ActivityRibbon
-      className="mb-3"
-      data={data}
-      label="Check-ins by hour"
-      unit={data[selected].value === 1 ? "check-in" : "check-ins"}
-      index={selected}
-      onIndexChange={setPicked}
-      color="var(--color-brand-strong)"
-      width="100%"
-      height={90}
-      showDelta={false}
-      showGrid={false}
-    />
+    // A mouse that leaves puts the busiest hour back. A finger keeps the hour it picked,
+    // because lifting it also counts as leaving.
+    <div className="mb-3" onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}>
+      <ActivityRibbon
+        data={data}
+        label="Check-ins by hour"
+        unit={`${value === 1 ? "check-in" : "check-ins"} at ${label} · ${visits.length} today`}
+        index={selected}
+        onIndexChange={setPicked}
+        color="var(--color-brand-strong)"
+        width="100%"
+        height={90}
+        showDelta={false}
+        showGrid={false}
+      />
+    </div>
   );
 };
 
