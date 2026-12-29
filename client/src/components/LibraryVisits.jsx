@@ -205,7 +205,7 @@ const DoorQr = ({ schedule }) => {
       <Button
         variant={confirming ? "danger" : "ghost"}
         block
-        className="mt-2 !normal-case !tracking-normal"
+        className="mt-2 !whitespace-normal py-2 text-center !normal-case !tracking-normal"
         onClick={() => (confirming ? rotate() : setConfirming(true))}
       >
         {confirming ? "Click again: the printed QR will stop working" : "Create new QR code"}
