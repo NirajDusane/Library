@@ -353,7 +353,7 @@ const Users = () => {
                             </div>
                           )}
                         </div>
-                        <div style={{ maxWidth: 210, overflowWrap: "anywhere" }}>
+                        <div style={{ minWidth: 150, maxWidth: 210, overflowWrap: "anywhere" }}>
                           <p
                             style={{
                               fontSize: "var(--fs-small)",

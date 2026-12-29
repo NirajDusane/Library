@@ -79,7 +79,8 @@ export const collectErrors = (page) => {
   return errors;
 };
 
-// Nothing may make the page scroll sideways, and no text may be cut off without an ellipsis
+// Nothing may make the page scroll sideways, no text may be cut off without an ellipsis,
+// and no words may be squeezed into a strip a letter or two wide
 export const layoutProblems = (page) =>
   page.evaluate(() => {
     const problems = [];
@@ -95,6 +96,9 @@ export const layoutProblems = (page) =>
       if (style.visibility === "hidden") continue;
       const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (!text) continue;
+      if (el.textContent.trim().length > 8 && box.width < 40 && box.height > 80) {
+        problems.push(`squeezed: "${el.textContent.trim().slice(0, 40)}"`);
+      }
       const scroller = el.closest(".overflow-x-auto, [style*='overflow-x: auto']");
       if (!scroller && box.right > width + 1) problems.push(`off screen: "${el.textContent.trim().slice(0, 40)}"`);
       if (["hidden", "clip"].includes(style.overflowX) && style.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1) {
