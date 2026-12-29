@@ -124,7 +124,7 @@ const CategoryManagement = () => {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <StatChips items={[
             { label: "Categories", value: categories.length, bg: C.bgCard, border: C.border, color: C.textPrimary },
-            { label: "Books Filed", value: totalBooks, bg: "#fff7ed", border: "rgba(249,115,22,0.25)", color: "#c2410c" },
+            { label: "Books Filed", value: totalBooks, bg: C.brandTint, border: "rgba(249,115,22,0.25)", color: C.orangeText },
             ...(emptyCount > 0 ? [{ label: "Empty", value: emptyCount, bg: C.bgDeep, border: C.border, color: C.textMuted }] : []),
           ]} />
         </div>
@@ -159,8 +159,8 @@ const CategoryManagement = () => {
         style={{
           background: C.bgCard,
           border: `1.5px solid ${C.border}`,
-          borderRadius: 16,
-          boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "var(--shadow-soft)",
           overflow: "hidden",
           ...fade(160, 16),
         }}
@@ -184,7 +184,7 @@ const CategoryManagement = () => {
                     style={{
                       padding: "12px 18px",
                       textAlign: h === "Actions" ? "right" : "left",
-                      fontSize: 11, fontWeight: 600, letterSpacing: "0.14em",
+                      fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)",
                       textTransform: "uppercase", color: C.textFaint, whiteSpace: "nowrap",
                     }}
                   >
@@ -223,7 +223,7 @@ const CategoryManagement = () => {
                       onMouseEnter={(e) => (e.currentTarget.style.background = C.bgDeep)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     >
-                      <td data-label="#" data-hide-sm style={{ padding: "12px 18px", fontSize: 12, color: C.textFaint, fontWeight: 400 }}>
+                      <td data-label="#" data-hide-sm style={{ padding: "12px 18px", fontSize: "var(--fs-caption)", color: C.textFaint, fontWeight: 400 }}>
                         {index + 1}
                       </td>
 
@@ -244,14 +244,14 @@ const CategoryManagement = () => {
                         ) : (
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                             <span style={{
-                              width: 28, height: 28, borderRadius: 8,
-                              background: hasBooks ? "#fff7ed" : C.bgDeep,
+                              width: 28, height: 28, borderRadius: "var(--radius-sm)",
+                              background: hasBooks ? C.brandTint : C.bgDeep,
                               border: `1px solid ${hasBooks ? "rgba(249,115,22,0.2)" : C.border}`,
                               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                             }}>
                               <Tags size={13} color={hasBooks ? C.orange : C.textFaint} />
                             </span>
-                            <span style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
+                            <span style={{ fontSize: "var(--fs-body)", fontWeight: 500, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
                               {category.name}
                             </span>
                           </div>
@@ -265,9 +265,9 @@ const CategoryManagement = () => {
                           padding: "3px 10px",
                           borderRadius: 99,
                           textAlign: "center",
-                          fontSize: 12,
+                          fontSize: "var(--fs-caption)",
                           fontWeight: 600,
-                          background: hasBooks ? "#fff7ed" : C.bgDeep,
+                          background: hasBooks ? C.brandTint : C.bgDeep,
                           color: hasBooks ? C.orangeDeep : C.textFaint,
                           border: `1px solid ${hasBooks ? "rgba(249,115,22,0.2)" : C.border}`,
                         }}>
@@ -275,7 +275,7 @@ const CategoryManagement = () => {
                         </span>
                       </td>
 
-                      <td data-label="Created" data-hide-sm style={{ padding: "12px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
+                      <td data-label="Created" data-hide-sm style={{ padding: "12px 18px", fontSize: "var(--fs-caption)", color: C.textMuted, whiteSpace: "nowrap" }}>
                         {formatDate(category.createdAt)}
                       </td>
 

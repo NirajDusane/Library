@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, Menu, X, Phone, MapPin, Globe, DoorOpen, DoorClosed, ScanLine, LogIn, LogOut,
@@ -82,28 +82,32 @@ const SOCIAL_ICONS = [
   },
 ];
 
-const SocialIcon = ({ label, href, path, d }) => (
-  <a
-    href={href || "#"}
-    aria-label={label}
-    title={label}
-    {...(href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    className="w-8 h-8 rounded-full bg-white/5 hover:bg-orange-500 flex items-center justify-center transition-all duration-200 group"
+const SocialIcon = ({ label, href, path, d }) => {
+  const Tag = href ? "a" : "span";
+  const linkProps = href
+    ? { href, "aria-label": label, title: label, target: "_blank", rel: "noopener noreferrer" }
+    : { "aria-hidden": true };
+  return (
+  <Tag
+    {...linkProps}
+    className={`hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 transition-colors duration-200 group ${href ? "hover:bg-orange-500" : ""}`}
   >
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-3.5 h-3.5 text-gray-500 group-hover:text-white"
+      className={`h-3.5 w-3.5 text-gray-500 ${href ? "group-hover:text-white" : ""}`}
     >
       {path && <path d={path} />}
       {d && d.split(" M").map((seg, i) => <path key={i} d={i === 0 ? seg : "M" + seg} />)}
     </svg>
-  </a>
-);
+  </Tag>
+  );
+};
 
 const NAV = [
   ["About", "#about"],
@@ -138,7 +142,7 @@ const HoursCard = ({ data, compact = false }) => {
         ))}
       </ul>
       {!compact && holidays.length > 0 && (
-        <div className="mt-5 pt-4 border-t border-[#f0e6d8]">
+        <div className="mt-5 pt-4 border-t border-line-soft">
           <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-ink-soft mb-2">
             <CalendarOff className="w-3 h-3" /> Upcoming holidays
           </p>
@@ -171,6 +175,18 @@ const LandingPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
   const [hours, setHours] = useState(null);
+  const menuButton = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     fetchPublicStatus()
@@ -181,12 +197,12 @@ const LandingPage = () => {
   return (
     <div className="min-h-screen bg-cream text-ink" style={{ fontFamily: "var(--font-sans)" }}>
       {/* ── TOP BAR ── */}
-      <div className="bg-dark text-[12px] text-gray-400 px-6 md:px-10 py-2">
+      <aside aria-label="College details" className="bg-dark text-[12px] text-gray-400 px-6 md:px-10 py-2">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
           <span>{COLLEGE.trust} · {COLLEGE.affiliation} · {COLLEGE.naac}</span>
           <a href="tel:02532628273" className="inline-flex items-center gap-1.5 hover:text-white"><Phone className="w-3 h-3" /> {COLLEGE.phone}</a>
         </div>
-      </div>
+      </aside>
 
       {/* ── NAVBAR ── */}
       <header className="sticky top-0 z-50 bg-cream/90 backdrop-blur border-b border-line">
@@ -198,30 +214,39 @@ const LandingPage = () => {
               <p className="text-[11px] uppercase tracking-[0.14em] text-ink-soft mt-0.5">Library · Panchavati, Nashik</p>
             </div>
           </a>
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav aria-label="Sections" className="hidden lg:flex items-center gap-6">
             {NAV.map(([label, href]) => (
               <a key={href} href={href} className="text-[14px] text-ink-soft hover:text-orange-700 transition-colors">{label}</a>
             ))}
           </nav>
           <div className="hidden lg:flex items-center gap-2 shrink-0">
-            <Link to="/login" className="text-[13px] font-semibold text-ink px-4 py-2 rounded-full hover:bg-[#f0e6d8]">Sign in</Link>
+            <Link to="/login" className="btn btn-outline">Sign in</Link>
           </div>
-          <button className="lg:hidden p-2" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu">
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <button
+            ref={menuButton}
+            type="button"
+            className="btn btn-ghost btn-icon shrink-0 lg:hidden"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls="landing-menu"
+          >
+            {menuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
         </div>
         {menuOpen && (
-          <div className="lg:hidden border-t border-line px-6 py-4 space-y-3 bg-cream">
+          <nav id="landing-menu" aria-label="Sections" className="lg:hidden border-t border-line px-6 py-4 bg-cream">
             {NAV.map(([label, href]) => (
-              <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block text-[14px] text-ink-soft">{label}</a>
+              <a key={href} href={href} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center text-[14px] text-ink-soft">{label}</a>
             ))}
             <div className="flex gap-2 pt-2">
-              <Link to="/login" className="flex-1 text-center text-[14px] font-semibold border border-line rounded-full py-2.5">Sign in</Link>
+              <Link to="/login" className="btn btn-outline btn-block">Sign in</Link>
             </div>
-          </div>
+          </nav>
         )}
       </header>
 
+      <main>
       {/* ── HERO ── */}
       <section id="top" className="relative overflow-hidden px-6 md:px-10">
         <div className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-orange-400 opacity-[0.12] blur-[110px] pointer-events-none" />
@@ -237,8 +262,8 @@ const LandingPage = () => {
               and check in with a quick QR scan at the library door.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/login" className="group inline-flex items-center gap-2 bg-dark hover:bg-black text-white text-[12px] uppercase tracking-[0.14em] font-semibold px-7 py-4 rounded-full">
-                Sign in <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              <Link to="/login" className="group btn btn-primary btn-lg">
+                Sign in <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -251,7 +276,7 @@ const LandingPage = () => {
         <div className="max-w-6xl mx-auto pb-14">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-px bg-line rounded-2xl overflow-hidden border border-line">
             {STATS.map((s) => (
-              <div key={s.label} className="bg-white px-6 py-5">
+              <div key={s.label} className="bg-white px-4 py-5 text-center md:px-5 md:text-left max-md:last:col-span-2">
                 <p className="text-[28px] font-serif text-ink">{s.value}</p>
                 <p className="text-[11px] uppercase tracking-[0.14em] text-ink-soft font-semibold">{s.label}</p>
               </div>
@@ -273,7 +298,7 @@ const LandingPage = () => {
             {SERVICES.map(({ icon, title, desc }) => {
               const Icon = icon;
               return (
-              <div key={title} className="rounded-2xl border border-[#f0e6d8] bg-[#fdfbf7] p-5 hover:border-orange-200 hover:shadow-md transition-all">
+              <div key={title} className="rounded-2xl border border-line-soft bg-[#fdfbf7] p-5 hover:border-orange-200 hover:shadow-md transition-all">
                 <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5 text-orange-700" />
                 </div>
@@ -320,7 +345,7 @@ const LandingPage = () => {
               <div key={step} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
                 <div className="flex items-center justify-between mb-5">
                   <div className="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center"><Icon className="w-5 h-5" /></div>
-                  <span className="font-serif text-[28px] text-white/15">{step}</span>
+                  <span className="font-serif text-[28px] text-white/40">{step}</span>
                 </div>
                 <h3 className="font-serif text-[length:var(--fs-h3)] mb-2">{title}</h3>
                 <p className="text-[14px] text-gray-400 leading-relaxed">{desc}</p>
@@ -338,7 +363,7 @@ const LandingPage = () => {
             <SectionTitle eyebrow="Library rules" title="Borrowing and fines" />
             <ol className="space-y-3 -mt-4">
               {RULES.map((r, i) => (
-                <li key={r} className="flex gap-4 rounded-xl bg-white border border-[#f0e6d8] px-5 py-4">
+                <li key={r} className="flex gap-4 rounded-xl bg-white border border-line-soft px-5 py-4">
                   <span className="font-serif text-orange-700 text-[15px] w-5 shrink-0">{i + 1}</span>
                   <span className="text-[14px] text-[#5c4a36]">{r}</span>
                 </li>
@@ -349,22 +374,26 @@ const LandingPage = () => {
             <SectionTitle eyebrow="Questions" title="Good to know" />
             <div className="space-y-3 -mt-4">
               {FAQS.map((f, i) => (
-                <div key={f.q} className="rounded-xl bg-white border border-[#f0e6d8] overflow-hidden">
+                <div key={f.q} className="rounded-xl bg-white border border-line-soft overflow-hidden">
                   <button
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                    type="button"
                     aria-expanded={openFaq === i}
+                    aria-controls={openFaq === i ? `faq-${i}` : undefined}
                   >
-                    <span className="text-[14px] font-semibold text-ink">{f.q}</span>
+                    <span className="text-[14px] font-medium text-ink">{f.q}</span>
                     <ChevronDown className={`w-4 h-4 text-ink-soft shrink-0 transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
                   </button>
-                  {openFaq === i && <p className="px-5 pb-4 text-[14px] text-ink-soft leading-relaxed">{f.a}</p>}
+                  {openFaq === i && <p id={`faq-${i}`} className="px-5 pb-4 text-[14px] text-ink-soft leading-relaxed">{f.a}</p>}
                 </div>
               ))}
             </div>
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* ── CONTACT / FOOTER ── */}
       <footer id="contact" className="scroll-mt-16 bg-[#0d0d0d] text-gray-400">
@@ -405,7 +434,7 @@ const LandingPage = () => {
               <p className="text-[14px]">Closed on holidays.</p>
             )}
             <div className="flex gap-2 mt-6">
-              <Link to="/login" className="flex-1 text-center text-[13px] font-semibold border border-white/15 hover:border-white/40 text-white rounded-full py-2.5">Sign in</Link>
+              <Link to="/login" className="btn btn-on-dark btn-block">Sign in</Link>
             </div>
           </div>
         </div>

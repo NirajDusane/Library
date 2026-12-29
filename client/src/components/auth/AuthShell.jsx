@@ -9,10 +9,11 @@ import { COLLEGE_NAME } from "../../constants/college";
 export const AuthShell = ({ eyebrow, headline, description, points = [], children }) => (
   <div className="flex min-h-screen">
     {/* Photo panel, large screens only */}
-    <div className="relative hidden flex-col overflow-hidden lg:flex lg:w-[52%]">
+    <aside aria-label="About the library" className="relative hidden flex-col overflow-hidden bg-dark lg:flex lg:w-[52%]">
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&q=80')" }}
+        // Self-hosted (public/images). If it cannot load, the dark panel colour shows instead
+        style={{ backgroundImage: "url('/images/library-shelves.webp')" }}
       />
       <div className="absolute inset-0 bg-gradient-to-br from-[#0d0d0d]/92 via-[#1a0800]/82 to-[#0d0d0d]/75" />
       <div className="pointer-events-none absolute bottom-[-80px] left-[-80px] h-[500px] w-[500px] rounded-full bg-orange-600 opacity-[0.13] blur-[120px]" />
@@ -37,13 +38,13 @@ export const AuthShell = ({ eyebrow, headline, description, points = [], childre
           )}
         </div>
       </div>
-    </div>
+    </aside>
 
     {/* Form panel */}
     <div className="flex flex-1 flex-col bg-cream">
-      <div className="flex items-center gap-2 border-b border-line p-5 lg:hidden">
+      <header className="flex items-center gap-2 border-b border-line p-5 lg:hidden">
         <Brand size={40} />
-      </div>
+      </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
         <div className="w-full max-w-sm">{children}</div>

@@ -18,6 +18,7 @@ import SearchBox from "./ui/SearchBox";
 import Button from "./ui/Button";
 import EmptyState from "./ui/EmptyState";
 import StatChips from "./ui/StatChips";
+import Spinner from "./ui/Spinner";
 const BookManagement = () => {
   const dispatch = useDispatch();
 
@@ -62,7 +63,7 @@ const BookManagement = () => {
       dispatch(resetBookSlice());
       dispatch(resetBorrowSlice());
     }
-  }, [dispatch, message, error, borrowMessage, borrowError, user]);
+  }, [dispatch, message, error, borrowMessage, borrowError, isAdmin]);
 
   const keyword = useDebouncedValue(searchedKeyword);
   const searchedBooks = books.filter((book) =>
@@ -100,9 +101,9 @@ const BookManagement = () => {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <StatChips items={[
               { label: "Total Books", value: books.length, bg: C.bgCard, border: C.border, color: C.textPrimary },
-              { label: "Available", value: available, bg: "#f0fdf4", border: "#bbf7d0", color: "#15803d" },
+              { label: "Available", value: available, bg: C.successTint, border: C.successLine, color: C.success },
               ...(outOfStock > 0
-                ? [{ label: "Out of Stock", value: outOfStock, bg: "#fef2f2", border: "#fecaca", color: "#b91c1c" }]
+                ? [{ label: "Out of Stock", value: outOfStock, bg: C.dangerTint, border: C.dangerLine, color: C.red }]
                 : []),
             ]} />
           </div>
@@ -131,8 +132,8 @@ const BookManagement = () => {
           style={{
             background: C.bgCard,
             border: `1.5px solid ${C.border}`,
-            borderRadius: 16,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+            borderRadius: "var(--radius-lg)",
+            boxShadow: "var(--shadow-soft)",
             overflow: "hidden",
             opacity: mounted ? 1 : 0,
             transform: mounted ? "translateY(0)" : "translateY(16px)",
@@ -148,7 +149,7 @@ const BookManagement = () => {
                       key={h}
                       style={{
                         padding: "12px 18px", textAlign: "left",
-                        fontSize: 11, fontWeight: 600, letterSpacing: "0.14em",
+                        fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)",
                         textTransform: "uppercase", color: C.textFaint,
                         fontFamily: "var(--font-sans)", whiteSpace: "nowrap",
                       }}
@@ -162,7 +163,7 @@ const BookManagement = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={8} style={{ padding: "60px 0", textAlign: "center" }}>
-                      <div style={{ width: 24, height: 24, border: `2px solid ${C.border}`, borderTopColor: C.orange, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto" }} />
+                      <Spinner className="py-0" />
                     </td>
                   </tr>
                 ) : searchedBooks.length === 0 ? (
@@ -185,7 +186,7 @@ const BookManagement = () => {
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     >
                       {/* # */}
-                      <td data-label="#" data-hide-sm style={{ padding: "14px 18px", fontSize: 12, color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
+                      <td data-label="#" data-hide-sm style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textFaint, fontFamily: "var(--font-serif)", fontWeight: 400, width: 40 }}>
                         {index + 1}
                       </td>
 
@@ -206,14 +207,14 @@ const BookManagement = () => {
                               </div>
                             )}
                           </div>
-                          <p style={{ fontSize: 13, fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 160 }}>
+                          <p style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 160 }}>
                             {book.title}
                           </p>
                         </div>
                       </td>
 
                       {/* Author */}
-                      <td data-label="Author" style={{ padding: "14px 18px", fontSize: 12, color: C.textMuted, whiteSpace: "nowrap" }}>
+                      <td data-label="Author" style={{ padding: "14px 18px", fontSize: "var(--fs-caption)", color: C.textMuted, whiteSpace: "nowrap" }}>
                         {book.author}
                       </td>
 
@@ -224,10 +225,10 @@ const BookManagement = () => {
                           padding: "4px 10px",
                           background: C.bgDeep,
                           border: `1px solid ${C.border}`,
-                          borderRadius: 8,
-                          fontSize: 11,
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: "var(--fs-label)",
                           fontWeight: 600,
-                          letterSpacing: "0.1em",
+                          letterSpacing: "var(--tracking-label)",
                           textTransform: "uppercase",
                           color: C.textMuted,
                           whiteSpace: "nowrap",
@@ -238,7 +239,7 @@ const BookManagement = () => {
 
                       {/* Price */}
                       <td data-label="Price" style={{ padding: "14px 18px" }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
+                        <span style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>
                           ₹{book.price}
                         </span>
                       </td>
@@ -246,9 +247,9 @@ const BookManagement = () => {
                       {/* Qty */}
                       <td data-label="Qty" style={{ padding: "14px 18px" }}>
                         <span style={{
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: book.quantity === 0 ? "#dc2626" : book.quantity <= 3 ? C.orange : C.textPrimary,
+                          fontSize: "var(--fs-body)",
+                          fontWeight: 500,
+                          color: book.quantity === 0 ? C.dangerBright : book.quantity <= 3 ? C.orange : C.textPrimary,
                           fontFamily: "var(--font-serif)",
                         }}>
                           {book.quantity}
@@ -258,13 +259,13 @@ const BookManagement = () => {
                       {/* Status */}
                       <td data-label="Status" style={{ padding: "14px 18px" }}>
                         {book.quantity > 0 ? (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", borderRadius: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: C.successTint, color: C.success, border: `1px solid ${C.successLine}`, borderRadius: "var(--radius-sm)", fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-label)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
                             <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.green, display: "inline-block", animation: "pulse 2s infinite" }} />
                             Available
                           </span>
                         ) : (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", borderRadius: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
-                            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", display: "inline-block" }} />
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", background: C.dangerTint, color: C.red, border: `1px solid ${C.dangerLine}`, borderRadius: "var(--radius-sm)", fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-label)", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                            <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.dangerBright, display: "inline-block" }} />
                             Out of Stock
                           </span>
                         )}
@@ -307,9 +308,9 @@ const BookManagement = () => {
           {/* Footer */}
           {searchedBooks.length > 0 && (
             <div style={{ padding: "10px 18px", borderTop: `1px solid ${C.border}`, background: C.bgDeep, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <p style={{ fontSize: 12, color: C.textMuted, margin: 0, fontWeight: 400 }}>
-                Showing <span style={{ color: C.textPrimary, fontWeight: 700 }}>{searchedBooks.length}</span> of{" "}
-                <span style={{ color: C.textPrimary, fontWeight: 700 }}>{books.length}</span> books
+              <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: 0, fontWeight: 400 }}>
+                Showing <span style={{ color: C.textPrimary, fontWeight: 600 }}>{searchedBooks.length}</span> of{" "}
+                <span style={{ color: C.textPrimary, fontWeight: 600 }}>{books.length}</span> books
               </p>
               {searchedKeyword && (
                 <Button variant="ghost" size="sm" onClick={() => setSearchedKeyword("")}>

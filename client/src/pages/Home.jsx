@@ -60,7 +60,7 @@ const Home = () => {
       />
 
       {/* MAIN - only this scrolls */}
-      <div className={`flex-1 flex flex-col h-screen overflow-y-auto transition-[margin] duration-300 ${isCollapsed ? "md:ml-[72px]" : "md:ml-[232px]"}`}>
+      <div id="app-content" className={`flex-1 flex flex-col h-screen overflow-y-auto transition-[margin] duration-300 ${isCollapsed ? "md:ml-[72px]" : "md:ml-[232px]"}`}>
 
         <Header onMenuClick={() => setIsSidebarOpen((open) => !open)} menuOpen={isSidebarOpen} />
 

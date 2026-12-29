@@ -1,7 +1,7 @@
 // Admin: changes students have asked for: waiting, approved and rejected
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, RefreshCw, Search, X, ClipboardCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, RefreshCw, X, ClipboardCheck } from "lucide-react";
 import { approveProfileRequest, fetchProfileRequests, rejectProfileRequest } from "../api/students";
 import { PROFILE_FIELD_LABELS, formatDate } from "../constants/studentFields";
 import useDebouncedValue from "../hooks/useDebouncedValue";
@@ -11,6 +11,7 @@ import Button from "./ui/Button";
 import Tabs from "./ui/Tabs";
 import SearchBox from "./ui/SearchBox";
 import EmptyState from "./ui/EmptyState";
+import Spinner from "./ui/Spinner";
 const TABS = [
   { id: "pending", label: "Pending", empty: "No requests are waiting" },
   { id: "approved", label: "Approved", empty: "No approved requests yet" },
@@ -218,13 +219,13 @@ export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
 
   return (
     // Stays at the bottom of the window on larger screens
-    <nav aria-label="Pages" className="md:sticky md:bottom-0 z-10 mt-4 -mx-7 px-7 py-3 flex flex-wrap items-center justify-between gap-3 bg-cream border-t border-line">
+    <nav aria-label="Pages" className="md:sticky md:bottom-0 z-10 mt-4 -mx-[var(--page-pad-x)] px-[var(--page-pad-x)] py-3 flex flex-wrap items-center justify-between gap-3 bg-cream border-t border-line">
       <p className="m-0 text-xs text-ink-soft">
         Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
       </p>
       <label className="flex items-center gap-2 text-xs text-ink-soft">
         Per page
-        <select value={limit} onChange={(e) => onLimit(Number(e.target.value))} className="h-9 px-2 rounded-lg border border-line bg-white text-xs font-semibold text-ink">
+        <select value={limit} onChange={(e) => onLimit(Number(e.target.value))} className="h-9 px-2 rounded-lg border border-line bg-white text-xs font-semibold text-ink max-md:h-11">
           {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
         </select>
       </label>
@@ -242,7 +243,7 @@ export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
           onChange={(e) => setWanted(e.target.value)}
           aria-label="Page number"
           placeholder="Page"
-          className="h-9 w-20 px-2 rounded-lg border border-line bg-white text-xs text-ink outline-none focus:border-orange-400"
+          className="h-9 w-20 px-2 rounded-lg border border-line bg-white text-xs text-ink focus:border-orange-400 max-md:h-11"
         />
         <Button type="submit" variant="outline" size="sm" disabled={!wanted}>Go</Button>
       </form>
@@ -335,7 +336,7 @@ const ProfileRequests = ({ initialStatus = "pending" }) => {
       )}
 
       {requests === null ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-orange-700" /></div>
+        <Spinner className="py-16" />
       ) : requests.length === 0 ? (
         <div className="card border-dashed">
           <EmptyState

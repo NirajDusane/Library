@@ -73,7 +73,7 @@ const SuggestionInbox = () => {
       {!result?.suggestions.length ? (
         <div className="card border-dashed">
           {!result ? (
-            <p className="m-0 py-16 text-center text-sm text-ink-soft">Loading…</p>
+            <p role="status" className="m-0 py-16 text-center text-sm text-ink-soft">Loading…</p>
           ) : (
             <EmptyState
               icon={Lightbulb}

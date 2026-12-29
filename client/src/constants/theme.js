@@ -22,6 +22,19 @@ export const C = {
   orangeText: "#c2410c", // text and button fills that carry text (5.2:1 with white)
   orangeFaint: "rgba(249,115,22,0.08)",
 
+  // Tints and hairlines
+  brandTint: "#fff7ed",
+  lineSoft: "#f0e6d8",
+  inkMid: "#4a3728",
+  success: "#15803d",
+  successTint: "#f0fdf4",
+  successLine: "#bbf7d0",
+  dangerTint: "#fef2f2",
+  dangerLine: "#fecaca",
+  dangerBright: "#dc2626",
+  info: "#6366f1",
+  infoTint: "#eef2ff",
+
   // Status
   green: "#22c55e",
   red: "#b91c1c",

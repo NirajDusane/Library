@@ -102,8 +102,15 @@
   --color-danger-tint: #fef2f2;
   --color-success: #15803d;
   --color-success-tint: #f0fdf4;
+  --color-success-line: #bbf7d0;
+  --color-danger-line: #fecaca;
+  --color-danger-bright: #dc2626; /* large figures and icons */
+  --color-line-soft: #f0e6d8; /* dividers inside cards */
+  --color-ink-mid: #4a3728; /* menu and icon-button text */
+  --color-tan: #c4a882; /* hover borders and disabled fills, never text */
 
   /* Elevation */
+  --shadow-soft: 0 2px 16px rgba(0, 0, 0, 0.04); /* list and form cards */
   --shadow-card: 0 1px 2px rgba(45, 31, 14, 0.04), 0 6px 20px -6px rgba(45, 31, 14, 0.1);
   --shadow-pop: 0 20px 60px rgba(0, 0, 0, 0.12);
   --shadow-modal: 0 24px 64px -12px rgba(26, 22, 18, 0.4);
@@ -297,6 +304,10 @@
 
   .btn-ghost { background: transparent; color: var(--color-ink-soft); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-cream-deep); color: var(--color-ink); }
+
+  /* Outline button on the dark footer */
+  .btn-on-dark { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+  .btn-on-dark:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.6); }
 
   .btn-danger { background: var(--color-danger); color: #fff; }
   .btn-danger:hover:not(:disabled) { background: var(--color-danger-deep); }

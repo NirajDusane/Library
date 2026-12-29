@@ -16,9 +16,9 @@ const TONES = {
 const toneFromColour = ({ tone, color, bg, light }) => {
   if (tone) return tone;
   if (light || bg === C.dark) return "dark";
-  if (color === "#c2410c") return "brand";
-  if (color === "#15803d") return "success";
-  if (color === "#b91c1c" || color === "#dc2626") return "danger";
+  if (color === C.orangeText) return "brand";
+  if (color === C.success) return "success";
+  if (color === C.red || color === C.dangerBright) return "danger";
   if (color === C.textMuted || bg === C.bgDeep) return "muted";
   return "neutral";
 };

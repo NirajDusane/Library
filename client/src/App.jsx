@@ -55,13 +55,13 @@ const AppRoutes = () => {
 
   useEffect(() => {
     dispatch(getUser());
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     if (isAuthenticated) {
       dispatch(fetchBooks());
     }
-  }, [isAuthenticated]);
+  }, [dispatch, isAuthenticated]);
 
   return (
     <Routes>

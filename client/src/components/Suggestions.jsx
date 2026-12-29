@@ -86,7 +86,7 @@ const Suggestions = () => {
           ) : (
             <ul className="m-0 p-0 list-none">
               {mine.map((item) => (
-                <li key={item.id} className="py-3 border-t first:border-t-0 border-[#f0e8dd]">
+                <li key={item.id} className="py-3 border-t first:border-t-0 border-line-soft">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[12px] font-semibold text-ink">
                       {SUGGESTION_TYPES[item.type]}

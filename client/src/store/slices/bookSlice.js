@@ -87,7 +87,10 @@ export const addNewBook = (formData) => async (dispatch) => {
     dispatch(toggleAddBookPopup()); // Close the popup after successful addition
     dispatch(fetchBooks()); // Refresh the book list to show the new book
   } catch (error) {
-    const message = error.response?.data?.message || "Failed to add book";
+    const coverFailed = formData.get?.("coverImage") && error.response?.status >= 500;
+    const message = coverFailed
+      ? "The cover image could not be uploaded. Add the book without a cover, or ask the administrator to check image uploads."
+      : error.response?.data?.message || "Failed to add book";
     dispatch(addBookFailure(message));
   }
 };

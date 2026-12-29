@@ -19,10 +19,10 @@ const Tabs = ({ items, value, onChange, label, variant = "pills", className = ""
           type="button"
           aria-pressed={active}
           onClick={() => onChange(item.key)}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border-[1.5px] px-3.5 text-[length:var(--fs-small)] font-semibold transition-colors max-md:min-h-11 ${
+          className={`inline-flex min-h-10 items-center gap-2 rounded-lg border-[1.5px] px-3.5 text-[length:var(--fs-small)] transition-colors max-md:min-h-11 ${
             active
-              ? `bg-white shadow-sm ${danger ? "border-red-200 text-danger" : "border-orange-200 text-ink"}`
-              : `border-transparent text-ink-soft hover:text-ink ${variant === "pills" ? "hover:bg-cream-deep" : ""}`
+              ? `font-semibold bg-white shadow-sm ${danger ? "border-red-200 text-danger" : "border-orange-200 text-ink"}`
+              : `font-medium border-transparent text-ink-soft hover:text-ink ${variant === "pills" ? "hover:bg-cream-deep" : ""}`
           } ${variant === "pills" && !active ? "border-line bg-white" : ""}`}
         >
           {item.label}

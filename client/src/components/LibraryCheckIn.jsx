@@ -6,6 +6,7 @@ import HoursRow from "./HoursRow";
 import PageHeader from "./ui/PageHeader";
 import Button from "./ui/Button";
 import EmptyState from "./ui/EmptyState";
+import Spinner from "./ui/Spinner";
 import {
   LIBRARY_SCANNED,
   canUseCamera,
@@ -42,7 +43,7 @@ const LibraryCheckIn = () => {
   if (!data) {
     return (
       <div className="p-8 flex justify-center">
-        <div className="w-6 h-6 border-2 border-line border-t-orange-500 rounded-full animate-spin" />
+        <Spinner className="py-0" />
       </div>
     );
   }

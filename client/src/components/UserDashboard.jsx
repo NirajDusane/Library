@@ -98,7 +98,7 @@ const UserDashboard = () => {
         ) : (
           <ul className="m-0 p-0 list-none">
             {today.map((visit) => (
-              <li key={visit.id} className="flex flex-wrap items-center gap-x-6 gap-y-1.5 py-3 border-t first:border-t-0 border-[#f0e8dd] text-[14px] text-ink">
+              <li key={visit.id} className="flex flex-wrap items-center gap-x-6 gap-y-1.5 py-3 border-t first:border-t-0 border-line-soft text-[14px] text-ink">
                 <span className="flex items-center gap-2">
                   <LogIn className="w-4 h-4 text-green-600" /> Check-in <strong>{formatTime(visit.checkInAt)}</strong>
                 </span>

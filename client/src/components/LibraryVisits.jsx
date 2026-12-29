@@ -17,6 +17,7 @@ import Tabs from "./ui/Tabs";
 import SearchBox from "./ui/SearchBox";
 import EmptyState from "./ui/EmptyState";
 import Field from "./ui/Field";
+import Spinner from "./ui/Spinner";
 const METHOD_BADGE = {
   scan: { label: "Scanned", cls: "bg-cream-deep text-ink-soft border-line" },
   auto: { label: "Auto", cls: "bg-amber-50 text-amber-700 border-amber-200" },
@@ -354,6 +355,7 @@ const LibraryVisits = () => {
     students: () => true,
   };
   const shown = visits.filter((v) => FILTERS[filter](v) && matchesQuery(v.user));
+  const canCheckOut = filter !== "students" && shown.some((v) => v.inside); // keeps the button in view
 
   // "Students" view: one row per student with their visits on this day added up
   const studentRows = Object.values(
@@ -409,7 +411,7 @@ const LibraryVisits = () => {
             {status.open ? <DoorOpen className="w-4 h-4" /> : <DoorClosed className="w-4 h-4" />}
             <span className="text-[12px] font-semibold">
               {status.open ? "Open" : "Closed"}
-              <span className="font-semibold opacity-70">
+              <span className="font-normal">
                 {" · "}
                 {status.holiday ? status.holiday.reason : status.closedEarly ? `closed early at ${to12h(status.closedEarly)}` : status.hours ? `today ${hoursText(status.hours)}` : "today"}
               </span>
@@ -464,21 +466,21 @@ const LibraryVisits = () => {
             <SearchBox value={query} onChange={setQuery} placeholder="Name, lib no, course…" label="Search visits" className="w-full sm:w-60" />
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="rtable-cards w-full text-[13px]">
               <thead className="bg-cream-deep text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft">
                 <tr>
                   {(filter === "students"
                     ? ["Student", "Lib No", "Course", "Visits", "First in", "Last out", "Total time"]
-                    : ["Student", "Lib No", "Course", "Check-in", "Check-out", "Time inside", ""]
+                    : ["Student", "Lib No", "Course", "Check-in", "Check-out", "Time inside", "Action"]
                   ).map((h, i) => (
-                    <th key={i} className="text-left px-4 py-3 whitespace-nowrap">{h}</th>
+                    <th key={i} className={`text-left px-4 py-3 whitespace-nowrap ${h === "Action" && canCheckOut ? "md:sticky md:right-0 md:bg-cream-deep md:shadow-[-1px_0_0_var(--color-line)]" : ""}`}>{h === "Action" ? <span className="sr-only">{h}</span> : h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {!data ? (
-                  <tr><td colSpan={7} className="py-14 text-center"><div className="w-6 h-6 mx-auto border-2 border-line border-t-orange-500 rounded-full animate-spin" /></td></tr>
+                  <tr><td colSpan={7} className="py-14 text-center"><Spinner className="py-0" /></td></tr>
                 ) : rowCount === 0 ? (
                   <tr><td colSpan={7}>
                     <EmptyState
@@ -495,9 +497,9 @@ const LibraryVisits = () => {
                         <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{r.user.name}</p>
                         <p className="text-[12px] text-ink-soft">{r.user.email}</p>
                       </td>
-                      <td data-label="Lib no" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{r.user.libraryNo || "—"}</td>
+                      <td data-label="Lib no" className="px-4 py-3 font-medium text-ink whitespace-nowrap">{r.user.libraryNo || "—"}</td>
                       <td data-label="Course" className="px-4 py-3 text-ink-soft whitespace-nowrap">{r.user.course ? `${r.user.course} · ${r.user.className}` : "—"}</td>
-                      <td data-label="Visits" className="px-4 py-3 font-bold text-ink">{r.count}</td>
+                      <td data-label="Visits" className="px-4 py-3 font-medium text-ink">{r.count}</td>
                       <td data-label="First in" className="px-4 py-3 text-ink whitespace-nowrap">{formatTime(r.firstIn)}</td>
                       <td data-label="Last out" className="px-4 py-3 whitespace-nowrap">
                         {r.inside ? (
@@ -508,7 +510,7 @@ const LibraryVisits = () => {
                           <span className="text-ink">{formatTime(r.lastOut)}</span>
                         )}
                       </td>
-                      <td data-label="Total time" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{minutesText(r.minutes)}</td>
+                      <td data-label="Total time" className="px-4 py-3 font-medium text-ink whitespace-nowrap">{minutesText(r.minutes)}</td>
                     </tr>
                   ))
                 ) : (
@@ -518,7 +520,7 @@ const LibraryVisits = () => {
                         <p className="font-bold text-ink whitespace-nowrap" style={{ fontFamily: "var(--font-serif)" }}>{v.user.name}</p>
                         <p className="text-[12px] text-ink-soft">{v.user.email}</p>
                       </td>
-                      <td data-label="Lib no" className="px-4 py-3 font-bold text-ink whitespace-nowrap">{v.user.libraryNo || "—"}</td>
+                      <td data-label="Lib no" className="px-4 py-3 font-medium text-ink whitespace-nowrap">{v.user.libraryNo || "—"}</td>
                       <td data-label="Course" className="px-4 py-3 text-ink-soft whitespace-nowrap">{v.user.course ? `${v.user.course} · ${v.user.className}` : "—"}</td>
                       <td data-label="Check-in" className="px-4 py-3 text-ink whitespace-nowrap">{formatTime(v.checkInAt)}</td>
                       <td data-label="Check-out" className="px-4 py-3 whitespace-nowrap">
@@ -536,7 +538,7 @@ const LibraryVisits = () => {
                         )}
                       </td>
                       <td data-label="Time inside" className="px-4 py-3 text-ink-soft whitespace-nowrap">{formatDuration(v.checkInAt, v.checkOutAt)}</td>
-                      <td data-label="Action" data-actions className="px-4 py-3 text-right">
+                      <td data-label="Action" data-actions className={`px-4 py-3 text-right ${canCheckOut ? "md:sticky md:right-0 md:bg-white md:shadow-[-1px_0_0_var(--color-line)]" : ""}`}>
                         {v.inside && (
                           <Button variant="outline" size="sm" icon={LogOut} onClick={() => checkout(v)} aria-label={`Check out ${v.user.name}`}>
                             Check out

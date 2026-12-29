@@ -102,7 +102,7 @@ const LibraryToday = ({ data, reload, onOpenVisits }) => {
           ) : (
             <ul className="m-0 p-0 list-none">
               {inside.slice(0, SHOWN_INSIDE).map((visit) => (
-                <li key={visit.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 border-t first:border-t-0 border-[#f0e8dd]">
+                <li key={visit.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 border-t first:border-t-0 border-line-soft">
                   <div className="flex-1 min-w-40">
                     <p className="m-0 text-[14px] font-semibold text-ink" style={{ fontFamily: "var(--font-serif)" }}>{visit.user.name}</p>
                     <p className="m-0 text-[12px] text-ink-soft">

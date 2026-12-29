@@ -26,9 +26,9 @@ ChartJS.defaults.font.family = 'Figtree, system-ui, sans-serif';
 
 // Changes students have asked for, one card per state
 const REQUEST_BOXES = [
-  { status: "pending",  label: "Pending Requests",  Icon: Clock,        color: "#c2410c", tint: "#fff7ed" },
-  { status: "approved", label: "Approved Requests", Icon: CheckCircle2, color: "#16a34a", tint: "#f0fdf4" },
-  { status: "rejected", label: "Rejected Requests", Icon: XCircle,      color: "#b91c1c", tint: "#fef2f2" },
+  { status: "pending",  label: "Pending Requests",  Icon: Clock,        color: C.orangeText, tint: C.brandTint },
+  { status: "approved", label: "Approved Requests", Icon: CheckCircle2, color: "#16a34a", tint: C.successTint },
+  { status: "rejected", label: "Rejected Requests", Icon: XCircle,      color: C.red, tint: C.dangerTint },
 ];
 
 const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
@@ -86,7 +86,7 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
   // The six cards of the top row; `fill` is the width of the bar, in percent
   const stats = [
     { key: "users", tag: "Members", label: "Total Users", value: totalUsers, Icon: Users,
-      iconColor: "#6366f1", iconStyle: { background: "#eef2ff" }, bar: "#6366f1", fill: Math.min(totalUsers * 2, 100) },
+      iconColor: C.info, iconStyle: { background: C.infoTint }, bar: C.info, fill: Math.min(totalUsers * 2, 100) },
     { key: "admins", tag: "Staff", label: "Total Admins", value: totalAdmin, Icon: ShieldCheck,
       iconColor: "#fff", iconStyle: { background: `linear-gradient(135deg, ${C.orange}, ${C.orangeDeep})`, boxShadow: "0 4px 12px rgba(249,115,22,0.25)" },
       bar: C.orange, fill: Math.min(totalAdmin * 10, 100) },
@@ -104,9 +104,9 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
   const cardStyle = (delay = 0) => ({
     background: C.bgCard,
     border: `1.5px solid ${C.border}`,
-    borderRadius: 16,
+    borderRadius: "var(--radius-lg)",
     padding: "20px 22px",
-    boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+    boxShadow: "var(--shadow-soft)",
     opacity: mounted ? 1 : 0,
     transform: mounted ? "translateY(0)" : "translateY(16px)",
     transition: `opacity 0.5s ease ${delay}ms, transform 0.5s ease ${delay}ms`,
@@ -161,15 +161,15 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
               style={{ ...cardStyle(80 + index * 40), padding: "18px 18px", textAlign: "left", minWidth: 0 }}
             >
               <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
-                <span style={{ width: 40, height: 40, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...stat.iconStyle }}>
+                <span style={{ width: 40, height: 40, borderRadius: "var(--radius-md)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...stat.iconStyle }}>
                   <stat.Icon size={16} color={stat.iconColor} />
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint }}>{stat.tag}</span>
+                <span style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: C.textFaint }}>{stat.tag}</span>
               </span>
               <span style={{ display: "block", fontSize: 36, fontWeight: 700, color: C.textPrimary, margin: "14px 0 2px", fontFamily: "var(--font-serif)", letterSpacing: "-0.04em", lineHeight: 1 }}>
                 {stat.value}
               </span>
-              <span style={{ display: "block", fontSize: 12, color: C.textMuted, fontWeight: 400 }}>{stat.label}</span>
+              <span style={{ display: "block", fontSize: "var(--fs-caption)", color: C.textMuted, fontWeight: 400 }}>{stat.label}</span>
               <span style={{ display: "block", marginTop: 14, height: 3, background: C.bgDeep, borderRadius: 6, overflow: "hidden" }}>
                 <span style={{ display: "block", height: "100%", width: `${stat.fill}%`, background: stat.bar, borderRadius: 6, transition: "width 1s ease" }} />
               </span>
@@ -221,33 +221,33 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
           <div>
             <div
               style={{
-                width: 44, height: 44, borderRadius: 12, background: C.dark,
+                width: 44, height: 44, borderRadius: "var(--radius-md)", background: C.dark,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 marginBottom: 14, boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
               }}
             >
               <BookOpen size={18} color="#fff" />
             </div>
-            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#b93a0a", margin: "0 0 6px" }}>
+            <p style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: "#b93a0a", margin: "0 0 6px" }}>
               Circulation
             </p>
             <h2 style={{ fontSize: 16, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>Borrow Activity</h2>
-            <p style={{ fontSize: 12, color: C.textMuted, margin: "6px 0 0" }}>Track what's checked out vs returned</p>
+            <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: "6px 0 0" }}>Track what's checked out vs returned</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
-            <div style={{ background: C.dark, borderRadius: 12, padding: "12px 14px" }}>
+            <div style={{ background: C.dark, borderRadius: "var(--radius-md)", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
                 <BookOpen size={10} color="#888" />
-                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#888", margin: 0 }}>Out</p>
+                <p style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: "#888", margin: 0 }}>Out</p>
               </div>
               <p style={{ fontSize: 22, fontWeight: 700, color: "#fff", margin: 0, fontFamily: "var(--font-serif)" }}>{totalBorrowed}</p>
             </div>
-            <div style={{ background: "#fff7ed", borderRadius: 12, padding: "12px 14px", border: `1px solid rgba(249,115,22,0.15)` }}>
+            <div style={{ background: C.brandTint, borderRadius: "var(--radius-md)", padding: "12px 14px", border: `1px solid rgba(249,115,22,0.15)` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
                 <RotateCcw size={10} color={C.orange} />
-                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#c2410c", margin: 0 }}>Back</p>
+                <p style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: C.orangeText, margin: 0 }}>Back</p>
               </div>
-              <p style={{ fontSize: 22, fontWeight: 700, color: "#c2410c", margin: 0, fontFamily: "var(--font-serif)" }}>{totalReturned}</p>
+              <p style={{ fontSize: 22, fontWeight: 700, color: C.orangeText, margin: 0, fontFamily: "var(--font-serif)" }}>{totalReturned}</p>
             </div>
           </div>
         </div>
@@ -263,16 +263,16 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
           }}
         >
           <div style={{ width: "100%", marginBottom: 16 }}>
-            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint, margin: 0 }}>Analytics</p>
-            <h2 style={{ fontSize: 14, fontWeight: 700, color: C.textPrimary, margin: "4px 0 0", fontFamily: "var(--font-serif)" }}>User Distribution</h2>
+            <p style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: C.textFaint, margin: 0 }}>Analytics</p>
+            <h2 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: C.textPrimary, margin: "4px 0 0", fontFamily: "var(--font-serif)" }}>User Distribution</h2>
           </div>
 
           {totalUsers > 0 ? (
-            <div style={{ width: 160, height: 160, position: "relative", flexShrink: 0 }} role="img" aria-label={`${adminPct}% of accounts are admins`}>
-              <Pie data={pieData} options={pieOptions} />
+            <div style={{ width: 160, height: 160, position: "relative", flexShrink: 0 }}>
+              <Pie data={pieData} options={pieOptions} aria-label={`Chart: ${totalUsers} regular users and ${totalAdmin} admins`} />
               <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                 <p style={{ fontSize: 22, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", lineHeight: 1 }}>{adminPct}%</p>
-                <p style={{ fontSize: 12, color: C.textMuted, margin: "3px 0 0", letterSpacing: "0.1em" }}>admins</p>
+                <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: "3px 0 0", letterSpacing: "var(--tracking-label)" }}>admins</p>
               </div>
             </div>
           ) : (
@@ -288,22 +288,22 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
           <div style={{ width: "100%", marginTop: 18, display: "flex", flexDirection: "column", gap: 8 }}>
             {[
               { label: "Regular Users",        count: totalUsers,    color: C.dark },
-              { label: "Admins",               count: totalAdmin,    color: "#c2410c" },
-              { label: "Books in Circulation", count: totalBorrowed, color: "#6366f1" },
+              { label: "Admins",               count: totalAdmin,    color: C.orangeText },
+              { label: "Books in Circulation", count: totalBorrowed, color: C.info },
               { label: "Books Returned",       count: totalReturned, color: C.green },
             ].map(({ label, count, color }) => (
               <div
                 key={label}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "8px 12px", background: C.bgDeep, borderRadius: 8, border: `1px solid ${C.border}`,
+                  padding: "8px 12px", background: C.bgDeep, borderRadius: "var(--radius-sm)", border: `1px solid ${C.border}`,
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, color: C.textMuted, fontWeight: 400 }}>{label}</span>
+                  <span style={{ fontSize: "var(--fs-caption)", color: C.textMuted, fontWeight: 400 }}>{label}</span>
                 </div>
-                <span style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>{count}</span>
+                <span style={{ fontSize: "var(--fs-body)", fontWeight: 500, color: C.textPrimary, fontFamily: "var(--font-serif)" }}>{count}</span>
               </div>
             ))}
           </div>

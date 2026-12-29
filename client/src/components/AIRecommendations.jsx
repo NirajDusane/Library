@@ -43,8 +43,11 @@ const AIRecommendations = () => {
         credentials: "include",
         body: JSON.stringify({ genres: selectedGenres, userInput, libraryBooks: libraryTitles }),
       });
-      const data = await response.json();
-      if (!data.success) throw new Error(data.message);
+      const data = await response.json().catch(() => ({}));
+      // A server error carries the AI service's own text, which means nothing to a reader
+      if (response.status >= 500 || !data.success) {
+        throw new Error(response.status < 500 && data.message ? data.message : "Recommendations are not available right now. Please try again later.");
+      }
       setRecommendations(data.recommendations);
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
@@ -54,19 +57,19 @@ const AIRecommendations = () => {
   };
 
   const matchColor = (match) => {
-    if (match >= 90) return "#15803d";
+    if (match >= 90) return C.success;
     if (match >= 80) return C.orange;
-    return "#6366f1";
+    return C.info;
   };
 
   const matchBg = (match) => {
-    if (match >= 90) return "#f0fdf4";
-    if (match >= 80) return "#fff7ed";
-    return "#eef2ff";
+    if (match >= 90) return C.successTint;
+    if (match >= 80) return C.brandTint;
+    return C.infoTint;
   };
 
   const matchBorder = (match) => {
-    if (match >= 90) return "#bbf7d0";
+    if (match >= 90) return C.successLine;
     if (match >= 80) return "rgba(249,115,22,0.2)";
     return "#c7d2fe";
   };
@@ -85,8 +88,8 @@ const AIRecommendations = () => {
           style={{
             background: C.bgCard,
             border: `1.5px solid ${C.border}`,
-            borderRadius: 16,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+            borderRadius: "var(--radius-lg)",
+            boxShadow: "var(--shadow-soft)",
             padding: "22px 20px",
             display: "flex",
             flexDirection: "column",
@@ -95,10 +98,10 @@ const AIRecommendations = () => {
         >
           {/* Genres */}
           <div>
-            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: C.textFaint, margin: "0 0 12px" }}>
+            <p id="genres-label" style={{ fontSize: "var(--fs-label)", fontWeight: 600, letterSpacing: "var(--tracking-eyebrow)", textTransform: "uppercase", color: C.textFaint, margin: "0 0 12px" }}>
               Genres you enjoy
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <div role="group" aria-labelledby="genres-label" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {GENRES.map((genre) => {
                 const active = selectedGenres.includes(genre);
                 return (
@@ -133,9 +136,9 @@ const AIRecommendations = () => {
 
           {/* Error */}
           {error && (
-            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8 }}>
-              <XCircle size={13} color="#dc2626" style={{ flexShrink: 0, marginTop: 1 }} />
-              <p style={{ fontSize: 12, color: "#b91c1c", margin: 0, lineHeight: 1.5 }}>{error}</p>
+            <div role="alert" style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", background: C.dangerTint, border: `1px solid ${C.dangerLine}`, borderRadius: "var(--radius-sm)" }}>
+              <XCircle size={13} color={C.dangerBright} style={{ flexShrink: 0, marginTop: 1 }} />
+              <p style={{ fontSize: "var(--fs-caption)", color: C.red, margin: 0, lineHeight: 1.5 }}>{error}</p>
             </div>
           )}
 
@@ -151,11 +154,12 @@ const AIRecommendations = () => {
           {/* Loading state */}
           {loading && (
             <div
+              role="status"
               style={{
                 background: C.bgCard,
                 border: `1.5px solid ${C.border}`,
-                borderRadius: 16,
-                boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+                borderRadius: "var(--radius-lg)",
+                boxShadow: "var(--shadow-soft)",
                 padding: "60px 20px",
                 display: "flex",
                 flexDirection: "column",
@@ -168,7 +172,7 @@ const AIRecommendations = () => {
                 style={{
                   width: 40,
                   height: 40,
-                  borderRadius: 12,
+                  borderRadius: "var(--radius-md)",
                   background: `linear-gradient(135deg, ${C.orange}, ${C.orangeDeep})`,
                   display: "flex",
                   alignItems: "center",
@@ -180,10 +184,10 @@ const AIRecommendations = () => {
                 <Wand2 size={16} color="#fff" />
               </div>
               <div style={{ textAlign: "center" }}>
-                <p style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
+                <p style={{ fontSize: "var(--fs-body)", fontWeight: 600, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
                   AI is analyzing your preferences…
                 </p>
-                <p style={{ fontSize: 12, color: C.textMuted, margin: "5px 0 0" }}>
+                <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: "5px 0 0" }}>
                   Finding the best matches from your library
                 </p>
               </div>
@@ -223,7 +227,7 @@ const AIRecommendations = () => {
               style={{
                 background: C.bgCard,
                 border: `1.5px solid ${C.border}`,
-                borderRadius: 16,
+                borderRadius: "var(--radius-lg)",
                 boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
                 padding: "18px 20px",
                 display: "flex",
@@ -245,7 +249,7 @@ const AIRecommendations = () => {
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 8,
+                  borderRadius: "var(--radius-sm)",
                   background: C.dark,
                   display: "flex",
                   alignItems: "center",
@@ -254,7 +258,7 @@ const AIRecommendations = () => {
                   boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
                 }}
               >
-                <span style={{ color: "#fff", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-serif)" }}>
+                <span style={{ color: "#fff", fontSize: "var(--fs-small)", fontWeight: 600, fontFamily: "var(--font-serif)" }}>
                   {index + 1}
                 </span>
               </div>
@@ -263,10 +267,10 @@ const AIRecommendations = () => {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 14, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
+                    <p style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)" }}>
                       {book.title}
                     </p>
-                    <p style={{ fontSize: 12, color: C.textMuted, margin: "3px 0 0" }}>
+                    <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: "3px 0 0" }}>
                       by {book.author}
                     </p>
                   </div>
@@ -279,8 +283,8 @@ const AIRecommendations = () => {
                         padding: "4px 10px",
                         background: matchBg(book.match),
                         border: `1px solid ${matchBorder(book.match)}`,
-                        borderRadius: 8,
-                        fontSize: 12,
+                        borderRadius: "var(--radius-sm)",
+                        fontSize: "var(--fs-caption)",
                         fontWeight: 600,
                         color: matchColor(book.match),
                         whiteSpace: "nowrap",
@@ -297,18 +301,18 @@ const AIRecommendations = () => {
                           alignItems: "center",
                           gap: 5,
                           padding: "4px 10px",
-                          background: "#f0fdf4",
-                          color: "#15803d",
-                          border: "1px solid #bbf7d0",
-                          borderRadius: 8,
-                          fontSize: 11,
+                          background: C.successTint,
+                          color: C.success,
+                          border: `1px solid ${C.successLine}`,
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: "var(--fs-label)",
                           fontWeight: 600,
-                          letterSpacing: "0.1em",
+                          letterSpacing: "var(--tracking-label)",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
                         }}
                       >
-                        <CheckCircle2 size={9} color="#15803d" />
+                        <CheckCircle2 size={9} color={C.success} />
                         In Library
                       </span>
                     ) : (
@@ -321,10 +325,10 @@ const AIRecommendations = () => {
                           background: C.bgDeep,
                           color: C.textMuted,
                           border: `1px solid ${C.border}`,
-                          borderRadius: 8,
-                          fontSize: 11,
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: "var(--fs-label)",
                           fontWeight: 600,
-                          letterSpacing: "0.1em",
+                          letterSpacing: "var(--tracking-label)",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
                         }}
@@ -337,7 +341,7 @@ const AIRecommendations = () => {
                 </div>
 
                 {/* Reason */}
-                <p style={{ fontSize: 13, color: C.textMuted, margin: "10px 0 10px", lineHeight: 1.65 }}>
+                <p style={{ fontSize: "var(--fs-small)", color: C.textMuted, margin: "10px 0 10px", lineHeight: 1.65 }}>
                   {book.reason}
                 </p>
 
@@ -349,9 +353,9 @@ const AIRecommendations = () => {
                     background: C.bgDeep,
                     border: `1px solid ${C.border}`,
                     borderRadius: 6,
-                    fontSize: 11,
+                    fontSize: "var(--fs-label)",
                     fontWeight: 600,
-                    letterSpacing: "0.14em",
+                    letterSpacing: "var(--tracking-eyebrow)",
                     textTransform: "uppercase",
                     color: C.textFaint,
                   }}

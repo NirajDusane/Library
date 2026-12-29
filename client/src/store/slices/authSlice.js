@@ -204,7 +204,7 @@ export const getUser = () => async (dispatch) => {
       withCredentials: true,
     });
     dispatch(getUserSuccess(data.user));
-  } catch (error) {
+  } catch {
     // Any failure = not logged in; never block the app
     dispatch(getUserFailure());
   }

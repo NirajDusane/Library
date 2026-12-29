@@ -28,6 +28,14 @@ Colors are CSS variables and Tailwind classes. The same values are in `src/const
 | `brand` | `#f97316` | Fills, icons and accents. **Not for small text.** |
 | `brand-strong` | `#c2410c` | Text and buttons that carry text (5.2:1 with white) |
 | `danger`, `success` | `#b91c1c`, `#15803d` | Status text; `-tint` variants for backgrounds |
+| `success-line`, `danger-line` | `#bbf7d0`, `#fecaca` | Borders of status chips |
+| `danger-bright` | `#dc2626` | Large status figures and icons |
+| `line-soft` | `#f0e6d8` | Dividers inside cards |
+| `ink-mid` | `#4a3728` | Menu and icon-button text |
+| `tan` | `#c4a882` | Hover borders and disabled fills. **Never text.** |
+| `C.info`, `C.infoTint` | `#6366f1`, `#eef2ff` | Member figures. In `theme.js` only. |
+
+Shadows: `--shadow-soft` (lists and form cards), `--shadow-card`, `--shadow-pop` (menus), `--shadow-modal`.
 
 Radius: `--radius-sm` 8, `--radius-md` 12, `--radius-lg` 16, `--radius-xl` 24, plus full for pills and avatars.
 Page padding: `--page-pad-x` / `--page-pad-y` (16 px on phones, 28 px from tablet up). Touch target: `--touch-target` 44 px.
@@ -48,14 +56,19 @@ The smallest text is 11 px and only for uppercase labels. Letter spacing has thr
 | `Tabs` | `components/ui/Tabs.jsx` | One-of-many filters (`aria-pressed`). `variant="segmented"` for two or three choices |
 | `StatChips` | `components/ui/StatChips.jsx` | Number and label chips. Tones: neutral, brand, success, danger, muted, dark |
 | `Field` | `components/ui/Field.jsx` | Form control with a connected label, hint and error |
-| `AuthShell` | `components/auth/AuthShell.jsx` | Frame for sign-in, forgot and reset pages |
+| `AuthShell` | `components/auth/AuthShell.jsx` | Frame for sign-in, forgot, reset and set-password pages |
+| `Spinner` | `components/ui/Spinner.jsx` | Loading indicator that screen readers can hear |
 
 ### Rules
 
-- One primary action per screen, in `btn-primary` (dark orange with white text). Use `outline` for the rest.
+- One primary action per screen, in `btn-primary` (dark orange with white text). Use `outline` for the rest. On dark backgrounds use `btn-on-dark`.
 - Never use `brand` (`#f97316`) for small text, or as the fill behind small white text.
 - Every input needs a visible label or an `aria-label`. `Field` and `SearchBox` do this for you.
 - Icon-only buttons need an `aria-label`. On touch screens every button is at least 44 px tall.
+- Menus (`role="menu"`): arrows, Home and End move; Escape and Tab close; focus returns to the button.
+- Do not define a component inside another component: it is rebuilt on every render and keyboard focus is lost.
+- A `sr-only` element inside a sideways-scrolling table needs a positioned scroll box (`relative overflow-x-auto`).
+- Run `npm run test:ui` after a UI change.
 - Dialogs: use `Modal`. It sets `role="dialog"`, traps focus, closes on Escape, locks the page behind it and returns focus.
 - Tables on phones: add `className="rtable-cards"` to the `<table>`, then `data-label` on every `<td>`
   (`data-primary` on the main cell, `data-actions` on the action cell, `data-hide-sm` to hide a cell).

@@ -45,7 +45,6 @@ API.interceptors.response.use(
   },
   (error) => {
     const status = error.response?.status;
-    const message = error.response?.data?.message || "Internal Archive Server Error";
 
     // 1. SESSION EXPIRED / UNAUTHORIZED
     // if (status === 401) {
