@@ -1,5 +1,9 @@
+import { fileURLToPath } from "node:url";
 import nodemailer from "nodemailer";
 import { COLLEGE_NAME } from "./college.js";
+import { LOGO_CID } from "./emailTemplates.js";
+
+const LOGO_FILE = fileURLToPath(new URL("../assets/college-logo.png", import.meta.url));
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || "smtp.gmail.com",
@@ -72,6 +76,10 @@ export const sendEmail = async (emailOrOptions, subject, message) => {
     to,
     subject: sub,
     html,
+    // Sent inside the email, so it shows even when the website cannot be reached
+    attachments: html?.includes(`cid:${LOGO_CID}`)
+      ? [{ filename: "college-logo.png", path: LOGO_FILE, cid: LOGO_CID }]
+      : [],
   });
 
   console.log("✅ Email sent:", info.messageId);
