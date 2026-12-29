@@ -34,7 +34,9 @@ export const settle = async (page) => {
     () =>
       !document.querySelector(".animate-spin, [style*='spin ']") &&
       !/Loading…/.test(document.getElementById("main-content")?.innerText ?? "") &&
-      [...document.querySelectorAll("[style*='opacity']")].every((el) => el.style.opacity !== "0")
+      // Decoration (inside aria-hidden), such as the light on the home page cards or the parts of
+      // the Send button's paper plane, is invisible until it is used
+      [...document.querySelectorAll("[style*='opacity']")].every((el) => el.closest("[aria-hidden='true']") || el.style.opacity !== "0")
   );
 };
 

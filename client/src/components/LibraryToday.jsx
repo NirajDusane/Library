@@ -6,6 +6,8 @@ import { checkoutVisit, errorMessage, formatDuration, formatTime, hoursText, to1
 
 import Button from "./ui/Button";
 import EmptyState from "./ui/EmptyState";
+import CheckInsByHour from "./CheckInsByHour";
+
 const CARD = "rounded-2xl bg-white border-[1.5px] border-line";
 const LABEL = "text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft";
 const SHOWN_INSIDE = 8;
@@ -93,6 +95,9 @@ const LibraryToday = ({ data, reload, onOpenVisits }) => {
           </div>
         ))}
       </div>
+
+      {/* key: a new day starts again at its own busiest hour */}
+      <CheckInsByHour key={data?.date} visits={visits} />
 
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-3 items-start">
         <div className={`${CARD} p-5 min-w-0`}>

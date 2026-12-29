@@ -1,15 +1,17 @@
 // Student: ask the library for a new feature, a change or a fix
 import React, { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Lightbulb, Send } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { SUGGESTION_TYPES, fetchMySuggestions, sendSuggestion } from "../api/suggestions";
 import { errorMessage, formatDate } from "../api/library";
 
 import PageHeader from "./ui/PageHeader";
 import Tabs from "./ui/Tabs";
 import Field from "./ui/Field";
-import Button from "./ui/Button";
+import FoldSend from "./reactbits/FoldSend";
 import EmptyState from "./ui/EmptyState";
+
+const SENT_SHOWN_FOR = 1700; // how long the button says "Sent", in milliseconds
 const CARD = "rounded-2xl bg-white border-[1.5px] border-line p-5";
 const LABEL = "text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-soft";
 const STATUS = {
@@ -35,17 +37,19 @@ const Suggestions = () => {
     load();
   }, [load]);
 
-  const send = async (e) => {
-    e.preventDefault();
+  // FoldSend animates from the press until it is ready again, and `sending` keeps it
+  // lit for that whole time, although the message box is already empty by then
+  const send = async () => {
     setSending(true);
-    try {
-      toast.success((await sendSuggestion(type, message)).message);
-      setMessage("");
-      load();
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not send your suggestion"));
-    }
+    const { message: reply } = await sendSuggestion(type, message); // a failure shows "Try again"
+    toast.success(reply);
+    setMessage("");
+    load();
+  };
+
+  const sendFailed = (error) => {
     setSending(false);
+    toast.error(errorMessage(error, "Could not send your suggestion"));
   };
 
   return (
@@ -53,7 +57,7 @@ const Suggestions = () => {
       <PageHeader eyebrow="Student" title="Suggestions" subtitle="Tell the library what to add, change or fix." />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <form onSubmit={send} className={CARD} noValidate>
+        <form onSubmit={(e) => e.preventDefault()} className={CARD} noValidate>
           <p className={`${LABEL} m-0 mb-2`}>What is it about?</p>
           <Tabs
             label="What is it about?"
@@ -73,9 +77,19 @@ const Suggestions = () => {
             hint={length < 10 ? "At least 10 characters" : `${length} of 1000`}
           />
           <div className="mt-3 flex justify-end">
-            <Button type="submit" icon={Send} loading={sending} disabled={length < 10}>
-              {sending ? "Sending…" : "Send"}
-            </Button>
+            <FoldSend
+              onSend={send}
+              onSuccess={() => setTimeout(() => setSending(false), SENT_SHOWN_FOR)}
+              onError={sendFailed}
+              resetDelay={SENT_SHOWN_FOR}
+              disabled={!sending && length < 10}
+              label="Send"
+              background="var(--color-brand-strong)"
+              color="#fff"
+              successColor="#fff"
+              errorColor="#fff"
+              radius={12}
+            />
           </div>
         </form>
 
