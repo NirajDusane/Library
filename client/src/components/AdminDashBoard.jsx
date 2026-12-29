@@ -129,7 +129,7 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
       tooltip: {
         backgroundColor: C.dark,
         titleColor: "#fff",
-        bodyColor: C.textFaint,
+        bodyColor: "#fff",
         padding: 10,
         cornerRadius: 8,
         titleFont: { family: "Georgia, Gelasio, serif", size: 13 },
@@ -269,10 +269,13 @@ const AdminDashboard = ({ onOpenRequests, onOpenVisits, onNavigate }) => {
 
           {totalUsers > 0 ? (
             <div style={{ width: 160, height: 160, position: "relative", flexShrink: 0 }}>
-              <Pie data={pieData} options={pieOptions} aria-label={`Chart: ${totalUsers} regular users and ${totalAdmin} admins`} />
+              {/* The middle figure sits behind the chart, so the hover box is drawn over it */}
               <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                 <p style={{ fontSize: 22, fontWeight: 700, color: C.textPrimary, margin: 0, fontFamily: "var(--font-serif)", lineHeight: 1 }}>{adminPct}%</p>
                 <p style={{ fontSize: "var(--fs-caption)", color: C.textMuted, margin: "3px 0 0", letterSpacing: "var(--tracking-label)" }}>admins</p>
+              </div>
+              <div style={{ position: "relative", width: "100%", height: "100%" }}>
+                <Pie data={pieData} options={pieOptions} aria-label={`Chart: ${totalUsers} regular users and ${totalAdmin} admins`} />
               </div>
             </div>
           ) : (

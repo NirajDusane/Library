@@ -8,6 +8,8 @@ import {
 import { fetchPublicStatus, hoursText, formatDate, groupHours, dayRange, to12h } from "../api/library";
 import Brand, { CollegeLogo } from "../components/Brand";
 import HoursRow from "../components/HoursRow";
+import ShinyText from "../components/reactbits/ShinyText";
+import SpotlightCard from "../components/reactbits/SpotlightCard";
 import { COLLEGE_NAME } from "../constants/college";
 
 // Facts below come from the college website (library page, collection table as on 25 Nov 2023).
@@ -245,7 +247,18 @@ const LandingPage = () => {
         <div className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-orange-400 opacity-[0.12] blur-[110px] pointer-events-none" />
         <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-12 items-center py-16 md:py-24">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.14em] text-orange-700 font-semibold mb-4">{COLLEGE.trust}</p>
+            {/* The shine is darker than the text, so the words stay readable while it passes.
+                Windows high contrast mode needs the plain text colour back. */}
+            <p className="text-[11px] uppercase tracking-[0.14em] font-semibold mb-4">
+              <ShinyText
+                text={COLLEGE.trust}
+                color="#c2410c"
+                shineColor="#431407"
+                speed={2}
+                delay={3}
+                className="forced-colors:[-webkit-text-fill-color:currentColor]"
+              />
+            </p>
             <h1 className="text-[length:var(--fs-display)] font-serif leading-[1.12] mb-5">
               The library of<br />
               <span className="italic text-orange-700">{COLLEGE.name}</span>
@@ -291,13 +304,28 @@ const LandingPage = () => {
             {SERVICES.map(({ icon, title, desc }) => {
               const Icon = icon;
               return (
-              <div key={title} className="rounded-2xl border border-line-soft bg-[#fdfbf7] p-5 hover:border-orange-200 hover:shadow-md transition-all">
+              // The light is kept faint so the grey text on it stays easy to read
+              <SpotlightCard
+                key={title}
+                theme="light"
+                className="!rounded-2xl !p-5"
+                style={{
+                  "--spotlight-card-surface": "#fdfbf7",
+                  "--spotlight-card-border": "var(--color-line-soft)",
+                  "--spotlight-card-shadow": "none",
+                }}
+                spotlightColor="#f97316"
+                intensity={0.4}
+                borderGlow={1}
+                proximity={0}
+                flare={false}
+              >
                 <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5 text-orange-700" />
                 </div>
                 <h3 className="font-serif text-[length:var(--fs-h3)] mb-1.5">{title}</h3>
                 <p className="text-[14px] text-ink-soft leading-relaxed">{desc}</p>
-              </div>
+              </SpotlightCard>
               );
             })}
           </div>

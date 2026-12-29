@@ -12,6 +12,7 @@ import Tabs from "./ui/Tabs";
 import SearchBox from "./ui/SearchBox";
 import EmptyState from "./ui/EmptyState";
 import Spinner from "./ui/Spinner";
+import { PAGE_SIZES } from "../constants/paging";
 const TABS = [
   { id: "pending", label: "Pending", empty: "No requests are waiting" },
   { id: "approved", label: "Approved", empty: "No approved requests yet" },
@@ -203,10 +204,15 @@ const RequestCard = ({ request, onDone }) => {
   );
 };
 
-const PAGE_SIZES = [5, 10, 25, 50, 100];
 const PAGE_SIZE_KEY = "requestsPerPage";
 
-export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
+// By default the bar spans the page and stays at the bottom of the window on larger
+// screens. `className` replaces that, for a pager that sits inside a card.
+const PAGE_BAR = "md:sticky md:bottom-0 z-10 mt-4 -mx-[var(--page-pad-x)] px-[var(--page-pad-x)] bg-cream border-t border-line";
+// The same bar as a white box of its own, for under a grid of cards
+const PAGE_CARD = "md:sticky md:bottom-3 z-10 mt-4 px-4 rounded-2xl bg-white border-[1.5px] border-line md:shadow-sm";
+
+export const Pagination = ({ page, limit, total, onPage, onLimit, className = PAGE_BAR }) => {
   const [wanted, setWanted] = useState("");
   const pages = Math.max(Math.ceil(total / limit), 1);
 
@@ -218,8 +224,7 @@ export const Pagination = ({ page, limit, total, onPage, onLimit }) => {
   };
 
   return (
-    // Stays at the bottom of the window on larger screens
-    <nav aria-label="Pages" className="md:sticky md:bottom-0 z-10 mt-4 -mx-[var(--page-pad-x)] px-[var(--page-pad-x)] py-3 flex flex-wrap items-center justify-between gap-3 bg-cream border-t border-line">
+    <nav aria-label="Pages" className={`${className} py-3 flex flex-wrap items-center justify-between gap-3`}>
       <p className="m-0 text-xs text-ink-soft">
         Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
       </p>
@@ -353,6 +358,7 @@ const ProfileRequests = ({ initialStatus = "pending" }) => {
             ))}
           </div>
           <Pagination
+            className={PAGE_CARD}
             page={page}
             limit={limit}
             total={result.total}
