@@ -30,8 +30,8 @@ const CORNERS = [
 ];
 
 // The aiming frame drawn over the camera picture
-const Viewfinder = () => (
-  <div className="qr-enter relative w-[70%] aspect-square" aria-hidden="true">
+const Viewfinder = ({ className = "w-[70%]" }) => (
+  <div className={`qr-enter relative aspect-square ${className}`} aria-hidden="true">
     <style>{ANIMATION}</style>
     {/* Dims everything outside the frame */}
     <div className="absolute inset-0 rounded-3xl shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]" />
@@ -50,9 +50,16 @@ const Viewfinder = () => (
   </div>
 );
 
+// Reading a picture is heavy work for a phone, and taps wait until it is done. So rest
+// between reads, and read a small copy: plenty for the door QR.
+const PAUSE_MS = 200;
+const READ_SIZE = 480; // pixels
+
 // Camera view that reads the first QR code it sees and passes its text to onResult.
 // Browsers allow the camera only on HTTPS (or localhost); the caller checks canUseCamera().
-const QrScanner = ({ onResult }) => {
+// full: the picture fills the whole screen behind the page, and only the aiming frame takes room.
+// The frame must stay near the middle of the screen, because that is the part that is read.
+const QrScanner = ({ onResult, full = false }) => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const doneRef = useRef(false);
@@ -60,7 +67,7 @@ const QrScanner = ({ onResult }) => {
 
   useEffect(() => {
     let stream;
-    let frame;
+    let timer;
     let cancelled = false;
 
     const tick = () => {
@@ -68,24 +75,30 @@ const QrScanner = ({ onResult }) => {
       const canvas = canvasRef.current;
       if (cancelled || doneRef.current || !video || !canvas) return;
       if (video.readyState === video.HAVE_ENOUGH_DATA) {
-        const w = video.videoWidth;
-        const h = video.videoHeight;
-        canvas.width = w;
-        canvas.height = h;
+        // Only the middle square of the camera picture, which is what the screen shows
+        const { videoWidth: w, videoHeight: h } = video;
+        const side = Math.min(w, h);
+        const size = Math.min(side, READ_SIZE);
+        canvas.width = size;
+        canvas.height = size;
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(video, 0, 0, w, h);
-        const code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+        ctx.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+        const code = jsQR(ctx.getImageData(0, 0, size, size).data, size, size, { inversionAttempts: "dontInvert" });
         if (code?.data) {
           doneRef.current = true;
           onResult(code.data);
           return;
         }
       }
-      frame = requestAnimationFrame(tick);
+      timer = setTimeout(tick, PAUSE_MS);
     };
 
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .getUserMedia({
+        // A sharper picture when it covers the whole screen
+        video: { facingMode: "environment", ...(full && { width: { ideal: 1280 }, height: { ideal: 720 } }) },
+        audio: false,
+      })
       .then((s) => {
         if (cancelled) {
           s.getTracks().forEach((t) => t.stop());
@@ -94,7 +107,7 @@ const QrScanner = ({ onResult }) => {
         stream = s;
         videoRef.current.srcObject = s;
         videoRef.current.play().catch(() => {});
-        frame = requestAnimationFrame(tick);
+        tick();
       })
       .catch((e) => {
         setError(
@@ -106,10 +119,28 @@ const QrScanner = ({ onResult }) => {
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(frame);
+      clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [onResult]);
+  }, [onResult, full]);
+
+  if (full) {
+    if (error) {
+      return (
+        <div className="relative rounded-3xl bg-white/10 px-6 py-10 text-center text-white" role="alert">
+          <CameraOff className="w-10 h-10 mx-auto mb-3 text-orange-400" />
+          <p className="m-0 text-sm">{error}</p>
+        </div>
+      );
+    }
+    return (
+      <>
+        <video ref={videoRef} playsInline muted className="fixed inset-0 w-full h-full object-cover" />
+        <Viewfinder className="scan-aim mx-auto" />
+        <canvas ref={canvasRef} className="hidden" />
+      </>
+    );
+  }
 
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-dark flex items-center justify-center">
