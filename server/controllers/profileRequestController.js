@@ -5,6 +5,7 @@ import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { sequelize } from "../database/db.js";
 import { Notification, ProfileRequest, User } from "../models/index.js";
 import { parseId } from "../utils/parseId.js";
+import { personName } from "../services/activityLog.js";
 import { FIELD_LABELS, validateProfileEdit } from "../utils/studentFields.js";
 import { updateStudentProfile } from "../services/studentAccounts.js";
 
@@ -53,6 +54,7 @@ export const submitProfileRequest = catchAsyncErrors(async (req, res, next) => {
     return { message: "Sent to the library for approval", request };
   });
 
+  res.locals.activity = `${personName(req.user)}: ${result.message}`;
   res.status(200).json({ success: true, ...result });
 });
 
@@ -169,10 +171,11 @@ const decide = (req, work) =>
     const oldValues = Object.fromEntries(Object.keys(request.changes).map((field) => [field, student[field] ?? null]));
     const outcome = await work(request, student, transaction);
     await request.update({ ...outcome, oldValues, reviewedBy: req.user.id, reviewedAt: new Date() }, { transaction });
+    return student;
   });
 
 export const approveProfileRequest = catchAsyncErrors(async (req, res) => {
-  await decide(req, async (request, student, transaction) => {
+  const decided = await decide(req, async (request, student, transaction) => {
     if (student.role !== "user") throw new ErrorHandler("Student not found", 404);
 
     // Checked again: the record or the rules may have changed since it was sent
@@ -187,11 +190,13 @@ export const approveProfileRequest = catchAsyncErrors(async (req, res) => {
     await updateStudentProfile(student, { ...student.get(), ...changes }, { transaction });
     return { status: "approved" };
   });
+  res.locals.activity = `Approved the change request of ${personName(decided)}`;
   res.status(200).json({ success: true, message: "Changes approved and saved" });
 });
 
 export const rejectProfileRequest = catchAsyncErrors(async (req, res) => {
   const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 255) : "";
-  await decide(req, async () => ({ status: "rejected", note: note || null }));
+  const decided = await decide(req, async () => ({ status: "rejected", note: note || null }));
+  res.locals.activity = `Rejected the change request of ${personName(decided)}${note ? `: ${note}` : ""}`;
   res.status(200).json({ success: true, message: "Request rejected. Nothing was changed." });
 });

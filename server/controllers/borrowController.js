@@ -5,6 +5,7 @@ import { sequelize } from "../database/db.js";
 import { Book, Borrow, User, Notification, categoryInclude } from "../models/index.js";
 import { calculateFine } from "../utils/fineCalculator.js";
 import { parseId } from "../utils/parseId.js";
+import { personName } from "../services/activityLog.js";
 
 const BOOK_FIELDS_FULL = ["id", "title", "author", "description", "price", "quantity", "categoryId", "coverImageUrl", "coverImagePublicId", "available", "createdAt", "updatedAt"];
 const BOOK_FIELDS_SHORT = ["id", "title", "author", "categoryId", "coverImageUrl", "coverImagePublicId", "createdAt", "updatedAt"];
@@ -72,6 +73,8 @@ export const borrowBook = catchAsyncErrors(async (req, res, next) => {
       { transaction }
     );
 
+    res.locals.activity = `"${book.title}" was issued to ${personName(student)}`;
+
     return created;
   });
 
@@ -119,6 +122,11 @@ export const returnBook = catchAsyncErrors(async (req, res, next) => {
         { transaction }
       );
     }
+
+    const student = await User.findByPk(borrow.userId, { transaction });
+    res.locals.activity = `"${book?.title ?? "A deleted book"}" was returned by ${
+      student ? personName(student) : "a student"
+    }${fineAmount ? `, fine ₹${fineAmount}` : ""}`;
 
     return fineAmount;
   });

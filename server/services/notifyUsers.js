@@ -3,6 +3,8 @@ import { Op } from "sequelize";
 import { sendEmail } from "../utils/sendEmail.js";
 import { Borrow, User, Book } from "../models/index.js";
 import { generateDueReminderEmailTemplate } from "../utils/emailTemplates.js";
+import { emailFailureReason } from "../utils/emailFailure.js";
+import { logActivity } from "./activityLog.js";
 
 export const notifyUsers = () => {
   // ⏰ Runs every 30 minutes
@@ -37,12 +39,14 @@ export const notifyUsers = () => {
 
         record.notified = true;
         await record.save();
+        await logActivity("REMINDER_SENT", `Due date reminder for "${book.title}" sent to ${user.email}`, user.id);
         console.log(`✅ Reminder sent to ${user.email} for "${book.title}"`);
       }
 
       console.log(`✅ Notifications sent: ${borrowers.length}`);
     } catch (error) {
       console.error("❌ Error in cron job:", error);
+      await logActivity("REMINDER_FAILED", `Reminder emails stopped: ${emailFailureReason(error)}`);
     }
   });
 };

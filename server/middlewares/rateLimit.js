@@ -55,5 +55,17 @@ export const forgotPasswordLimits = [
 ];
 // Setting or resetting a password with a link
 export const passwordLinkLimit = rateLimit({ windowMs: 15 * MINUTES, max: 50, onlyFailures: true });
+// Everything under /api, as a ceiling against floods
+export const apiLimit = rateLimit({ windowMs: MINUTES, max: 1200 });
+// Guessing the current password from a session left open
+export const passwordChangeLimit = rateLimit({ windowMs: 15 * MINUTES, max: 10, key: (req) => req.user.id, onlyFailures: true });
+// Page views are open to visitors; a whole college may share one address
+export const viewLimit = rateLimit({ windowMs: MINUTES, max: 300 });
 // AI requests cost money and the free quota is shared, so each person gets a few at a time
 export const aiLimit = rateLimit({ windowMs: 10 * MINUTES, max: 10, key: (req) => req.user.id });
+// A cap on the whole library's use in a day, so the bill cannot run away
+export const aiDailyLimit = rateLimit({
+  windowMs: 24 * 60 * MINUTES,
+  max: Number(process.env.AI_DAILY_LIMIT) || 200,
+  key: () => "everyone",
+});

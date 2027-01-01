@@ -6,6 +6,7 @@ import { sequelize } from "../database/db.js";
 import { Notification, Suggestion, User } from "../models/index.js";
 import { SUGGESTION_STATUSES, SUGGESTION_TYPES } from "../models/suggestionModel.js";
 import { parseId } from "../utils/parseId.js";
+import { personName } from "../services/activityLog.js";
 import { PAGE_SIZES } from "./profileRequestController.js";
 
 const DAILY_LIMIT = 5;
@@ -42,6 +43,7 @@ export const createSuggestion = catchAsyncErrors(async (req, res, next) => {
     return Suggestion.create({ userId: student.id, type, message: text }, { transaction });
   });
 
+  res.locals.activity = `${personName(req.user)} sent a suggestion: ${text}`;
   res.status(201).json({ success: true, message: "Thank you. Your suggestion was sent to the library.", suggestion });
 });
 
@@ -92,5 +94,6 @@ export const setSuggestionStatus = catchAsyncErrors(async (req, res, next) => {
   const suggestion = id && (await Suggestion.findByPk(id));
   if (!suggestion) return next(new ErrorHandler("Suggestion not found", 404));
   await suggestion.update({ status });
+  res.locals.activity = `Marked suggestion #${suggestion.id} as ${status}: ${suggestion.message}`;
   res.status(200).json({ success: true, message: `Marked as ${status}` });
 });

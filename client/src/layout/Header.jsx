@@ -288,14 +288,17 @@ const Header = ({ onMenuClick, menuOpen = false }) => {
                                 </p>
                               </div>
                               {!notif.read && <span aria-hidden="true" className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />}
-                              <button
-                                type="button"
-                                onClick={() => fromPanel(deleteNotification(notif._id))}
-                                aria-label={`Delete notification: ${notif.message}`}
-                                className="hit-44 flex shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0.5 text-ink-soft hover:text-danger"
-                              >
-                                <Trash2 size={12} aria-hidden="true" />
-                              </button>
+                              {/* Notices are shared, so only an Admin removes one */}
+                              {user?.role === "admin" && (
+                                <button
+                                  type="button"
+                                  onClick={() => fromPanel(deleteNotification(notif._id))}
+                                  aria-label={`Delete notification: ${notif.message}`}
+                                  className="hit-44 flex shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0.5 text-ink-soft hover:text-danger"
+                                >
+                                  <Trash2 size={12} aria-hidden="true" />
+                                </button>
+                              )}
                             </li>
                           );
                         })}

@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import Sidebar from "../layout/SideBar";
 import Header from '../layout/Header';
 import LoadBoundary from '../components/LoadBoundary';
+import { logView } from '../api/activity';
+import { setPageTitle } from '../utils/pageTitle';
 
 // Each page's code is downloaded when it is first opened
 const UserDashboard = lazy(() => import('../components/UserDashboard'));
@@ -18,6 +20,7 @@ const CategoryManagement = lazy(() => import('../components/CategoryManagement')
 const LibraryVisits = lazy(() => import('../components/LibraryVisits'));
 const LibraryCheckIn = lazy(() => import('../components/LibraryCheckIn'));
 const ProfileRequests = lazy(() => import('../components/ProfileRequests'));
+const ActivityLog = lazy(() => import('../components/ActivityLog'));
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -29,6 +32,12 @@ const Home = () => {
     localStorage.setItem("sidebarCollapsed", String(isCollapsed));
   }, [isCollapsed]);
   const { user } = useSelector((state) => state.auth);
+
+  // The side menu changes pages without changing the address, so each is reported here
+  useEffect(() => {
+    logView(selectedComponent);
+    setPageTitle(selectedComponent);
+  }, [selectedComponent]);
   // Which list "Change Requests" opens on: the dashboard boxes can pick one
   const [requestStatus, setRequestStatus] = useState("pending");
   const openRequests = (status) => {
@@ -76,6 +85,8 @@ const Home = () => {
                 return user?.role === "admin" ? <Users /> : null;
               case "requests":
                 return user?.role === "admin" ? <ProfileRequests initialStatus={requestStatus} /> : null;
+              case "activity":
+                return user?.role === "admin" ? <ActivityLog /> : null;
               case "categories":
                 return user?.role === "admin" ? <CategoryManagement /> : null;
               case "visits":

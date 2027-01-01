@@ -20,6 +20,7 @@ if (password.length < 6) {
 const { default: bcrypt } = await import("bcryptjs");
 const { connectDB, sequelize } = await import("../database/db.js");
 const { User } = await import("../models/index.js");
+const { logActivity } = await import("../services/activityLog.js");
 
 await connectDB();
 
@@ -46,5 +47,8 @@ if (existing) {
   });
   console.log(`✅ Admin created: ${normalizedEmail}`);
 }
+
+const admin = await User.findOne({ where: { email: normalizedEmail } });
+await logActivity("ADMIN_ADD", `Admin ${normalizedEmail} set up from the command line`, admin.id);
 
 await sequelize.close();

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+# The opening hours shown on the home page come from here
+Allow: /api/library/status
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin/
+Disallow: /scan
+Disallow: /password/
+
+Sitemap: https://library.pcmcs.in/sitemap.xml

@@ -24,7 +24,16 @@ const call = async (token, method, url, body) => {
   if (!response.ok) throw new Error(`${method} ${url} -> ${response.status} ${data.message || ""}`);
   return data;
 };
-const login = async (email, password) => (await call(null, "POST", "/api/auth/login", { email, password })).token;
+// The token is only in the cookie, not in the reply
+const login = async (email, password) => {
+  const res = await fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`Could not sign in as ${email}: ${res.status}`);
+  return res.headers.get("set-cookie").match(/token=([^;]+)/)[1];
+};
 
 const admin = await login("admin@example.com", "UiAdmin123");
 

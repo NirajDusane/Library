@@ -29,6 +29,11 @@ const shutDownOn = (server, sequelize) => {
 // file with require(), which cannot load a module that uses top-level await.
 const main = async () => {
   const PORT = process.env.PORT || 4000;
+  // Sign-ins are only as safe as this secret
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not set");
+  if (process.env.NODE_ENV === "production" && process.env.JWT_SECRET.length < 32) {
+    console.warn("⚠️  JWT_SECRET is short. Use a random text of at least 32 characters.");
+  }
   const { isPortInUse } = await import("./utils/portCheck.js");
   if (await isPortInUse(PORT)) {
     console.error(portInUseMessage(PORT));

@@ -71,6 +71,7 @@ export const addBook = catchAsyncErrors(async (req, res, next) => {
     relatedBookId: book.id,
   });
 
+  res.locals.activity = `Added book "${book.title}" by ${book.author} (quantity ${book.quantity})`;
   res.status(201).json({
     success: true,
     message: "Book added successfully",
@@ -112,6 +113,7 @@ export const deleteBook = catchAsyncErrors(async (req, res, next) => {
     forRole: "all",
   });
 
+  res.locals.activity = `Deleted book "${book.title}" by ${book.author}`;
   res.status(200).json({
     success: true,
     message: "Book deleted successfully",

@@ -1,0 +1,16 @@
+# PCMCS Library
+
+> The library of Panchavati College of Management and Computer Science, Panchavati, Nashik 422003, India. Affiliated to Savitribai Phule Pune University.
+
+## Facts
+
+- Collection: 4,756 volumes, 1,647 titles, 10 journals, 512 e-books; about 300 reading seats.
+- A student may borrow 2 books at a time, for 7 days. A book can be renewed once.
+- Late return costs ₹2 for every day after the due date.
+- The library creates every account. There is no public sign-up.
+- Phone: (0253) 2628273 / 2628280
+
+## Pages
+
+- [Library home](https://library.pcmcs.in/): services, facilities, rules, opening hours and questions
+- [College website](https://mgvpcmcs.kbhgroup.in)

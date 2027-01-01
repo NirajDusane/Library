@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only public pages. Signed-in pages and password links are left out on purpose -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://library.pcmcs.in/</loc>
+  </url>
+</urlset>

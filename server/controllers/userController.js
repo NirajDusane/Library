@@ -93,6 +93,7 @@ export const registerNewAdmin = catchAsyncErrors(async (req, res, next) => {
     avatarPublicId: photo?.avatarPublicId ?? null,
   });
   await admin.save();
+  res.locals.activity = `Added admin ${admin.name} (${admin.email})`;
 
   res.status(201).json({
     success: true,

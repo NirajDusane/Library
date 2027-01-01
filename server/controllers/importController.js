@@ -54,6 +54,7 @@ export const previewImport = catchAsyncErrors(async (req, res, next) => {
     ...countRows(rows),
   });
 
+  res.locals.activity = `Checked import file "${batch.fileName}" (${rows.length} rows)`;
   res.status(201).json({ success: true, batch: { ...batch.summary(), adminName: req.user.name, rows } });
 });
 
@@ -117,6 +118,7 @@ export const commitImport = catchAsyncErrors(async (req, res, next) => {
   await batch.save();
 
   const { importedCount, failedCount, duplicateCount } = batch;
+  res.locals.activity = `Imported file "${batch.fileName}": ${importedCount} added, ${failedCount} failed, ${duplicateCount} duplicates`;
   res.status(200).json({
     success: true,
     message: `Imported ${importedCount} student${importedCount === 1 ? "" : "s"}. Failed: ${failedCount}. Duplicates: ${duplicateCount}.`,

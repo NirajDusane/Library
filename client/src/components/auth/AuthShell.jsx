@@ -1,5 +1,6 @@
 import React, { useId, useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
+import { Link } from "react-router-dom";
 import Brand from "../Brand";
 import { COLLEGE_NAME } from "../../constants/college";
 
@@ -18,7 +19,9 @@ export const AuthShell = ({ eyebrow, headline, description, points = [], childre
       <div className="absolute inset-0 bg-gradient-to-br from-[#0d0d0d]/92 via-[#1a0800]/82 to-[#0d0d0d]/75" />
       <div className="pointer-events-none absolute bottom-[-80px] left-[-80px] h-[500px] w-[500px] rounded-full bg-orange-600 opacity-[0.13] blur-[120px]" />
       <div className="relative flex h-full flex-col p-12">
-        <Brand dark />
+        <Link to="/" className="w-fit rounded-lg no-underline">
+          <Brand dark />
+        </Link>
         <div className="flex flex-1 flex-col justify-center">
           <div className="mb-8 flex items-center gap-3">
             <div className="h-px w-8 bg-orange-500" />
@@ -43,7 +46,9 @@ export const AuthShell = ({ eyebrow, headline, description, points = [], childre
     {/* Form panel */}
     <div className="flex flex-1 flex-col bg-cream">
       <header className="flex items-center gap-2 border-b border-line p-5 lg:hidden">
-        <Brand size={40} />
+        <Link to="/" className="rounded-lg no-underline">
+          <Brand size={40} />
+        </Link>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">

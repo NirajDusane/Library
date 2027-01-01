@@ -232,6 +232,20 @@ Books are issued and returned at the library counter. A student can have 2 books
 | GET | `/status` | Whether AI recommendations are set up (`GROQ_API_KEY`) |
 | POST | `/recommend` | Four suggestions; each says whether the library has it (10 requests per 10 minutes) |
 
+### Security and search engines
+- Every answer carries a Content-Security-Policy and the other browser security headers (`server/middlewares/securityHeaders.js`). A new outside script, frame or font must be allowed there.
+- Only the site's own addresses (`FRONTEND_URL`) may call the API. The sign-in token is only in an HttpOnly cookie, and changing a password signs out the other sessions.
+- Only the home page is meant for search engines (`client/public/sitemap.xml`, `robots.txt`, `llms.txt`). An unknown address answers 404. A new page route in `client/src/App.jsx` must also be added to `server/utils/webPage.js`.
+- The live address `https://library.pcmcs.in` is written in `client/index.html` and the three files above.
+
+### Activity Log `/api/activity`
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/view` | The site reports a page view or an unknown address (no login needed) |
+| GET | `/` | One page of the log, with `type`, `from`, `to` and `search` filters (Admin) |
+
+Every action, failed try, page view and automatic job is a row in the `activity_logs` table: `id`, `action_type`, `description`, `timestamp` (India time) and `user_id` (`0` = not signed in; for automatic jobs, the student concerned). Read it in phpMyAdmin or on the **Activity Log** page of the Admin menu. Passwords, tokens and emailed links are never stored. Rows are not deleted automatically.
+
 ### Category Routes `/api/categories`
 | Method | Endpoint | Description |
 |---|---|---|

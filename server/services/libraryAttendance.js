@@ -1,7 +1,8 @@
 import cron from "node-cron";
 import crypto from "crypto";
 import { Op } from "sequelize";
-import { LibraryVisit, AppSetting } from "../models/index.js";
+import { LibraryVisit, AppSetting, User } from "../models/index.js";
+import { logActivity, personName } from "./activityLog.js";
 import { closingInstant, istInstant, istParts, DEFAULT_SCHEDULE } from "../utils/libraryHours.js";
 
 const QR_KEY = "library_qr_token";
@@ -9,6 +10,12 @@ const HOURS_KEY = "library_hours";
 const EARLY_KEY = "library_closed_early";
 
 const newToken = () => crypto.randomBytes(18).toString("base64url");
+
+const logAutoCheckout = async ({ userId, visitDate }) => {
+  const student = await User.findByPk(userId, { attributes: ["id", "name", "email", "libraryNo"] });
+  const name = student ? personName(student) : "A student";
+  await logActivity("AUTO_CHECKOUT", `${name} was checked out automatically (visit of ${visitDate})`, userId);
+};
 
 // The secret printed in the door QR code; created on first use
 export const getQrToken = async () => {
@@ -59,6 +66,7 @@ export const saveSchedule = async (schedule, now = new Date()) => {
       { where: { id: visit.id, checkOutAt: { [Op.is]: null } } }
     );
     closed += count;
+    if (count) await logAutoCheckout(visit);
   }
 
   const days = [0, 1, 2, 3, 4, 5, 6].map((d) => (schedule[d] ? `${schedule[d].open}-${schedule[d].close}` : ""));
@@ -109,6 +117,7 @@ export const closeStaleVisits = async (now = new Date(), userId) => {
         { where: { id: visit.id, checkOutAt: { [Op.is]: null } } }
       );
       closed += count;
+      if (count) await logAutoCheckout(visit);
     }
   }
   return closed;

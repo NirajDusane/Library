@@ -8,6 +8,7 @@ import { LibraryVisit, LibraryHoliday, AppSetting } from "./libraryModels.js";
 import { ImportBatch } from "./importBatchModel.js";
 import { ProfileRequest } from "./profileRequestModel.js";
 import { Suggestion } from "./suggestionModel.js";
+import { ActivityLog } from "./activityLogModel.js";
 
 User.hasMany(Borrow, { foreignKey: "userId", as: "borrows", onDelete: "CASCADE" });
 Borrow.belongsTo(User, { foreignKey: "userId", as: "user", onDelete: "CASCADE" });
@@ -33,7 +34,10 @@ ProfileRequest.belongsTo(User, { foreignKey: "userId", as: "user", onDelete: "CA
 User.hasMany(Suggestion, { foreignKey: "userId", as: "suggestions", onDelete: "CASCADE" });
 Suggestion.belongsTo(User, { foreignKey: "userId", as: "user", onDelete: "CASCADE" });
 
+// No database constraint: a log row stays whatever happens to the account, and 0 means a visitor
+ActivityLog.belongsTo(User, { foreignKey: "userId", as: "user", constraints: false });
+
 // Include this wherever a book is returned so `book.category` is the category name
 export const categoryInclude = { model: Category, as: "category", attributes: ["id", "name"] };
 
-export { User, Book, Borrow, Notification, Category, LibraryVisit, LibraryHoliday, AppSetting, ImportBatch, ProfileRequest, Suggestion };
+export { User, Book, Borrow, Notification, Category, LibraryVisit, LibraryHoliday, AppSetting, ImportBatch, ProfileRequest, Suggestion, ActivityLog };

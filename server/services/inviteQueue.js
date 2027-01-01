@@ -9,6 +9,7 @@ import { sendEmail, canSendLinkEmails } from "../utils/sendEmail.js";
 import { generateSetPasswordEmailTemplate } from "../utils/emailTemplates.js";
 import { appUrl } from "../utils/appUrl.js";
 import { emailFailureReason } from "../utils/emailFailure.js";
+import { logActivity, personName } from "./activityLog.js";
 
 const PER_MINUTE = 20;
 export const dailyLimit = () => Number(process.env.INVITE_DAILY_LIMIT) || 400;
@@ -36,11 +37,13 @@ export const sendSetupEmail = async (user) => {
   } catch (error) {
     user.set({ setupToken: null, setupTokenExpire: null, inviteError: emailFailureReason(error) });
     await user.save();
+    await logActivity("SETUP_EMAIL_FAILED", `Setup email to ${personName(user)} failed: ${emailFailureReason(error)}`, user.id);
     throw error;
   }
 
   user.set({ inviteSentAt: new Date(), inviteQueuedAt: null, inviteError: null });
   await user.save();
+  await logActivity("SETUP_EMAIL_SENT", `Setup email sent to ${personName(user)}`, user.id);
 };
 
 // Problems with the mail server itself, not with one address

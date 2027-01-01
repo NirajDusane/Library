@@ -1,8 +1,6 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import expressFileUpload from "express-fileupload";
-import os from "os";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -18,19 +16,27 @@ import notificationRouter from "./routes/notificationRouter.js";
 import categoryRouter from "./routes/categoryRouter.js";
 import libraryRouter from "./routes/libraryRouter.js";
 import suggestionRouter from "./routes/suggestionRouter.js";
+import activityRouter from "./routes/activityRouter.js";
+import { activityLogger } from "./services/activityLog.js";
+import { securityHeaders } from "./middlewares/securityHeaders.js";
+import { apiLimit } from "./middlewares/rateLimit.js";
+import { pageResponder } from "./utils/webPage.js";
+import { safePath } from "./utils/safePath.js";
 
 export const app = express();
 
 // Behind Hostinger's (or any) HTTPS proxy: trust X-Forwarded-* for protocol and client IP
 app.set("trust proxy", 1);
+// Do not tell visitors what the server is built with
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
-// CORS - Allow production, Vercel previews, and localhost
-const allowedOrigins = [
-  "https://shelf-sync-1.vercel.app",
-  "http://localhost:5173",
-].filter(Boolean);
+// First, so that refused and unreadable requests are logged too
+app.use(activityLogger);
 
-// Add the configured frontend URL from Render environment variables
+// CORS: only this site's own addresses. The Vite dev server is added in development
+const allowedOrigins = process.env.NODE_ENV === "development" ? ["http://localhost:5173"] : [];
+
 // FRONTEND_URL may list several origins, comma-separated (e.g. https://pcmcs.in,https://www.pcmcs.in)
 for (const url of (process.env.FRONTEND_URL || "").split(",")) {
   if (url.trim()) allowedOrigins.push(url.trim().replace(/\/$/, ""));
@@ -54,16 +60,6 @@ app.use(
         /^http:\/\/(192\.168|10)\.\d{1,3}\.\d{1,3}(\.\d{1,3})?:5173$/.test(origin);
 
       if (isLanDevOrigin) {
-        return callback(null, true);
-      }
-
-      // Allow Vercel preview deployments for this project
-      const isVercelPreview =
-        /^https:\/\/shelf-sync-[a-z0-9-]+-vandana-sharmas-projects-9f27d3e2\.vercel\.app$/.test(
-          origin
-        );
-
-      if (isVercelPreview) {
         return callback(null, true);
       }
 
@@ -91,26 +87,23 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// A request of any other kind has no body: controllers still get an empty one, not a crash
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 
-
-// File Upload
-app.use(
-  expressFileUpload({
-    useTempFiles: true,
-    // System temp folder: always writable, and outside the deployed build folder
-    tempFileDir: path.join(os.tmpdir(), "pcmcs-uploads"),
-    limits: { fileSize: 10 * 1024 * 1024 },
-    abortOnLimit: true,
-    responseOnLimit: JSON.stringify({ success: false, message: "The file is too large (10 MB at most)" }),
-  })
-);
 
 // Request Logger
 app.use((req, res, next) => {
-  console.log(`${req.method} request to ${req.url}`);
+  // Never the query or a token: a QR code or password link must not be in the log
+  console.log(`${req.method} request to ${safePath(req.url)}`);
   next();
 });
+
+// A generous ceiling per address: a whole college may share one
+app.use("/api", apiLimit);
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -122,23 +115,29 @@ app.use("/api/notifications", notificationRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/library", libraryRouter);
 app.use("/api/suggestions", suggestionRouter);
+app.use("/api/activity", activityRouter);
 
 // Production: serve the built React app (client/dist) from this same server, so the
 // site and /api share one origin. Any non-API GET falls back to index.html for the router.
 const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../client/dist");
 if (fs.existsSync(path.join(clientDist, "index.html"))) {
+  const sendPage = pageResponder(fs.readFileSync(path.join(clientDist, "index.html"), "utf8"));
+  // Built files carry a hash of their contents in the name, so they never change
+  app.use("/assets", express.static(path.join(clientDist, "assets"), { immutable: true, maxAge: "1y" }));
+  app.get(["/", "/index.html"], sendPage);
   app.use(express.static(clientDist, { index: false, maxAge: "1h" }));
   app.use((req, res, next) => {
-    // A missing script or style (an old page after a new release) must be a 404, not the home page
+    // A missing script or style (an old page after a new release) must be a 404, not a page
     if (req.method !== "GET" || req.path.startsWith("/api") || req.path.startsWith("/assets/")) return next();
-    res.sendFile(path.join(clientDist, "index.html"));
+    sendPage(req, res);
   });
 }
 
 // Add BEFORE errorMiddleware
 app.use((req, res) => {
-  console.log("❌ Unmatched route:", req.method, req.url);
-  res.status(404).json({ success: false, message: `Route ${req.method} ${req.url} not found` });
+  console.log("❌ Unmatched route:", req.method, safePath(req.url));
+  res.locals.notFound = true;
+  res.status(404).json({ success: false, message: `Route ${req.method} ${safePath(req.url)} not found` });
 });
 
 // Error middleware (ALWAYS LAST)

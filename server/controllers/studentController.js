@@ -9,6 +9,7 @@ import { canSendLinkEmails } from "../utils/sendEmail.js";
 import { emailFailureReason } from "../utils/emailFailure.js";
 import { createStudentAccount, findConflict, updateStudentProfile } from "../services/studentAccounts.js";
 import { dailyLimit, pendingStudent, sendSetupEmail } from "../services/inviteQueue.js";
+import { personName } from "../services/activityLog.js";
 
 const EMAIL_NOT_SET_UP = "Email is not set up on this server, so no link can be sent";
 
@@ -42,6 +43,7 @@ export const createStudent = catchAsyncErrors(async (req, res, next) => {
     message = "Student added, but the setup email could not be sent. Use Resend later.";
   }
 
+  res.locals.activity = `Added student ${personName(student)}`;
   res.status(201).json({ success: true, message, user: { ...student.adminJSON(), activeBorrows: 0 } });
 });
 
@@ -58,6 +60,7 @@ export const updateStudent = catchAsyncErrors(async (req, res, next) => {
   if (conflict) return next(new ErrorHandler(conflict, 400));
 
   const { user, emailChanged } = await updateStudentProfile(student, values);
+  res.locals.activity = `Edited student ${personName(user)}`;
   res.status(200).json({
     success: true,
     message:
@@ -84,6 +87,7 @@ export const setStudentStatus = catchAsyncErrors(async (req, res, next) => {
     });
   }
   await student.save();
+  res.locals.activity = `${isActive ? "Activated" : "Deactivated"} the account of ${personName(student)}`;
 
   res.status(200).json({
     success: true,
@@ -106,6 +110,7 @@ export const resendInvite = catchAsyncErrors(async (req, res, next) => {
     console.error(`❌ Setup email for user ${student.id} failed:`, error.message);
     return next(new ErrorHandler(`${emailFailureReason(error)}. Please try again later.`, 502));
   }
+  res.locals.activity = `Sent a setup link to ${personName(student)}`;
   res.status(200).json({ success: true, message: "Setup link sent", user: student.adminJSON() });
 });
 

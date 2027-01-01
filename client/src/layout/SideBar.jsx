@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { RiAdminFill } from "react-icons/ri";
 import {
   LayoutDashboard, Book, Library, Users, Sparkles,
-  X, BookOpenCheck, ChevronLeft, ChevronRight, Tags, DoorOpen, ScanLine, ClipboardCheck, Lightbulb
+  X, BookOpenCheck, ChevronLeft, ChevronRight, Tags, DoorOpen, ScanLine, ClipboardCheck, Lightbulb, ScrollText
 } from "lucide-react";
 import { toggleAddNewAdminPopup } from "../store/slices/popUpSlice";
 import AddNewAdmin from "../popups/AddNewAdmin";
@@ -182,6 +182,7 @@ const SideBar = ({
               {item("users", Users, "User Base")}
               {item("requests", ClipboardCheck, "Change Requests")}
               {item("suggestions", Lightbulb, "Suggestions")}
+              {item("activity", ScrollText, "Activity Log")}
 
               <div className="mt-2">
                 <button

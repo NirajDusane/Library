@@ -167,9 +167,12 @@ const DoorQr = ({ schedule }) => {
     if (!w) return toast.error("Allow pop-ups to print the QR code");
     w.document.write(`<!DOCTYPE html><html><head><title>Library QR</title>
       <style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:100%;height:auto}</style></head>
-      <body><img src="${poster}" alt="Library QR poster"/>
-      <script>document.querySelector("img").onload=()=>{window.print()}</script></body></html>`);
+      <body><img src="${poster}" alt="Library QR poster"/></body></html>`);
     w.document.close();
+    // Printed from here: the new window may not run a script of its own
+    const image = w.document.querySelector("img");
+    if (image.complete) w.print();
+    else image.onload = () => w.print();
   };
 
   return (

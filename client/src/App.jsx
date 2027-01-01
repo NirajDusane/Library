@@ -8,6 +8,8 @@ import { fetchBooks } from './store/slices/bookSlice';
 import LandingPage from './pages/LandingPage';
 import LoadBoundary from './components/LoadBoundary';
 import { safeNext } from './utils/safeNext';
+import { logView } from './api/activity';
+import { setPageTitle } from './utils/pageTitle';
 
 // The landing page is what a visitor sees first, so it ships with the app.
 // Every other page is downloaded when it is first opened.
@@ -17,6 +19,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const SetPassword = lazy(() => import('./pages/SetPassword'));
 const Scan = lazy(() => import('./pages/Scan'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 // FIX: All guards read `initializing` and return null (blank) while getUser()
 // is still in flight. Without this, a logged-in user hitting refresh briefly
@@ -53,6 +56,40 @@ const GuestRoute = ({ children }) => {
   return children;
 };
 
+// Addresses that are pages; the token in a password link is never sent
+const viewOf = (path) => {
+  if (path === '/') return 'home';
+  if (path === '/login') return 'login';
+  if (path === '/password/forgot') return 'forgot-password';
+  if (path.startsWith('/password/reset/')) return 'reset-password';
+  if (path.startsWith('/password/setup/')) return 'set-password';
+  if (path === '/scan') return 'scan';
+  return null; // the signed-in pages report themselves (pages/Home.jsx)
+};
+
+const PageViews = () => {
+  const { pathname } = useLocation();
+  const { initializing, isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    // Signed-in pages and unknown addresses name themselves
+    const page = viewOf(pathname);
+    if (page) setPageTitle(page);
+  }, [pathname]);
+
+  useEffect(() => {
+    // Wait to know who it is, so a page that only redirects is not counted
+    if (initializing) return;
+    const page = viewOf(pathname);
+    if (!page || (page === 'scan' && !isAuthenticated) || (page === 'login' && isAuthenticated)) return;
+    logView(page);
+    // Only a new address counts: signing in or out on a page is not another view
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, initializing]);
+
+  return null;
+};
+
 const AppRoutes = () => {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -77,7 +114,7 @@ const AppRoutes = () => {
       <Route path="/password/forgot" element={<ForgotPassword />} />
       <Route path="/password/reset/:token" element={<ResetPassword />} />
       <Route path="/password/setup/:token" element={<SetPassword />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };
@@ -87,6 +124,7 @@ const App = () => {
     <Router>
       <LoadBoundary className="min-h-screen items-center">
         <AppRoutes />
+        <PageViews />
       </LoadBoundary>
       <Toaster
         position="bottom-right"

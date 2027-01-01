@@ -1,3 +1,5 @@
+import { safePath } from "../utils/safePath.js";
+
 // An error whose message is written for the person using the site
 class ErrorHandler extends Error {
   constructor(message, statusCode) {
@@ -70,7 +72,7 @@ export const toSafeError = (err) => {
 // Express knows an error handler by its four parameters
 export const errorMiddleware = (err, req, res, next) => {
   const { status, message, log } = toSafeError(err);
-  if (log) console.error(`❌ ${req.method} ${req.originalUrl} -> ${status}:`, err?.stack || err);
+  if (log) console.error(`❌ ${req.method} ${safePath(req.originalUrl)} -> ${status}:`, err?.stack || err);
   if (res.headersSent) return next(err);
   return res.status(status).json({ success: false, message });
 };

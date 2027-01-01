@@ -30,6 +30,7 @@ import {
   isAuthenticated,
   isAuthorized,
 } from "../middlewares/authMiddleware.js";
+import { upload } from "../middlewares/upload.js";
 
 const router = express.Router();
 
@@ -49,12 +50,12 @@ router.get("/", getUsers);
 router.post("/", createStudent);
 
 // 👤 Create new admin
-router.post("/admin", registerNewAdmin);
+router.post("/admin", upload, registerNewAdmin);
 
 // 📥 Bulk import (declared before /students/:id)
 router.get("/students/import", listImports);
 router.get("/students/import/template", importTemplate);
-router.post("/students/import/preview", previewImport);
+router.post("/students/import/preview", upload, previewImport);
 router.get("/students/import/:id", getImport);
 router.post("/students/import/:id/commit", commitImport);
 

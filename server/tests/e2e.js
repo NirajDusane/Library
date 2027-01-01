@@ -145,7 +145,8 @@ const client = (token) => async (method, url, body) => {
 const guest = client();
 const login = async (email, password) => {
   const res = await guest("POST", "/api/auth/login", { email, password });
-  return { ...res, as: res.status === 200 ? client(res.data.token) : null };
+  const token = res.headers.get("set-cookie")?.match(/token=([^;]+)/)?.[1];
+  return { ...res, token, as: res.status === 200 ? client(token) : null };
 };
 const fileForm = (buffer, name) => {
   const form = new FormData();
@@ -697,7 +698,7 @@ const run = async () => {
     ["POST", "/api/books/admin/add"], ["DELETE", "/api/books/1"],
     ["POST", "/api/borrow/borrow"], ["PUT", "/api/borrow/return/1"],
     ["POST", "/api/categories"], ["PUT", "/api/categories/1"], ["DELETE", "/api/categories/1"],
-    ["GET", "/api/borrow/overdue"], ["GET", "/api/borrow/stats"], ["GET", "/api/borrow/all"],
+    ["GET", "/api/borrow/overdue"], ["GET", "/api/activity"], ["DELETE", "/api/notifications/1"], ["GET", "/api/borrow/stats"], ["GET", "/api/borrow/all"],
     ["GET", "/api/library/visits"], ["POST", "/api/library/visits/1/checkout"],
     ["GET", "/api/library/qr"], ["POST", "/api/library/qr/rotate"],
     ["POST", "/api/library/holidays"], ["DELETE", "/api/library/holidays/1"], ["PUT", "/api/library/hours"],
@@ -846,7 +847,7 @@ const run = async () => {
     const students = [];
     for (let n = 0; n < 40; n++) {
       const { insertId } = await sql(
-        "INSERT INTO users (name, email, role, accountVerified, libraryNo, isActive, passwordSetAt, createdAt, updatedAt) VALUES (?, ?, 'user', 1, ?, 1, NOW(), NOW(), NOW())",
+        "INSERT INTO users (name, email, role, accountVerified, libraryNo, isActive, passwordSetAt, createdAt, updatedAt) VALUES (?, ?, 'user', 1, ?, 1, UTC_TIMESTAMP(), NOW(), NOW())",
         [`Rush Student ${n}`, `rush${n}@example.com`, `R-${n}`]
       );
       students.push(client(jwt.sign({ id: insertId }, process.env.JWT_SECRET, { expiresIn: "5m" })));
@@ -908,9 +909,15 @@ const run = async () => {
       env: childEnv(),
     });
     expect(await login("cli@example.com", "Clipass123"), 200);
-    expect(await admin("PUT", "/api/auth/password/update", {
+    const elsewhere = (await login("legacy.admin@example.com", "AdminPass1")).as;
+    await sleep(2100); // sessions are timed to the second, with one second of slack
+    const changed = await admin("PUT", "/api/auth/password/update", {
       currentPassword: "AdminPass1", newPassword: "AdminPass2", confirmNewPassword: "AdminPass2",
-    }), 200);
+    });
+    expect(changed, 200);
+    expect(await elsewhere("GET", "/api/auth/me"), 401, /password has changed/);
+    admin = client(changed.headers.get("set-cookie").match(/token=([^;]+)/)[1]);
+    expect(await admin("GET", "/api/auth/me"), 200);
   });
 
   console.log("\nSetup email queue");
@@ -973,6 +980,128 @@ const run = async () => {
     await stopServer();
     await startServer();
   });
+
+  console.log("\nActivity log");
+  const logRows = () => sql("SELECT * FROM activity_logs ORDER BY id");
+  await check("page views and unknown addresses are logged, with no token or query", async () => {
+    const view = (as, body) => as("POST", "/api/activity/view", body);
+    const token = "ab12".repeat(10);
+    expect(await view(guest, { page: "home" }), 204);
+    expect(await view(studentA, { page: "dashboard" }), 204);
+    expect(await view(guest, { page: "not-found", path: `/password/reset/${token}/extra?x=secret` }), 204);
+    expect(await view(guest, { page: "nonsense" }), 400);
+    expect(await view(guest, { page: "toString" }), 400);
+    expect(await guest("GET", `/api/nowhere?token=${token}`), 404);
+    await sleep(500);
+
+    const rows = await logRows();
+    const last = (type) => rows.filter((row) => row.action_type === type).at(-1);
+    assert.equal(last("VIEW_HOME").user_id, 0);
+    assert.equal(last("VIEW_DASHBOARD").user_id, studentAId);
+    assert.equal(last("NAV_404").description, "User tried to access non-existent page: /api/nowhere");
+    assert.ok(rows.some((row) => row.description.endsWith("/password/reset/:token/extra")));
+    assert.ok(!rows.some((row) => row.description.includes(token)));
+  });
+  await check("actions are logged with who did them; no password or link is stored", async () => {
+    expect(await login("legacy.student@example.com", "not-the-password"), 401);
+    const again = await login("legacy.student@example.com", "StudPass1");
+    expect(again, 200);
+    expect(await again.as("GET", "/api/auth/logout"), 200);
+    await sleep(500);
+
+    const rows = await logRows();
+    const types = new Set(rows.map((row) => row.action_type));
+    for (const type of [
+      "LOGIN_SUCCESS", "LOGIN_FAILED", "LOGOUT", "PASSWORD_SETUP", "PASSWORD_RESET", "STUDENT_ADD", "BOOK_ADD",
+      "BOOK_ISSUE", "BOOK_RETURN", "BOOK_ADD_FAILED", "STUDENT_IMPORT", "CHANGE_REQUEST_APPROVE", "CHECK_IN",
+      "AUTO_CHECKOUT", "SUGGESTION_SEND", "ADMIN_ADD", "SETUP_EMAIL_SENT",
+    ]) assert.ok(types.has(type), `no ${type} row`);
+    assert.ok(!types.has("OTHER_ACTION"), rows.find((row) => row.action_type === "OTHER_ACTION")?.description);
+
+    assert.ok(rows.some((row) => row.description === "Sign in for legacy.student@example.com failed: Invalid email or password"));
+    assert.match(rows.find((row) => row.action_type === "BOOK_ISSUE").description, /was issued to .+\(/);
+    const everything = rows.map((row) => row.description).join("\n");
+    assert.doesNotMatch(everything, /AdminPass|StudPass|Clipass|Bootpass|[a-f0-9]{40}/);
+    // India time, whatever the server's own clock is set to
+    const india = Date.now() + 5.5 * 3600 * 1000;
+    const [{ newest }] = await sql("SELECT DATE_FORMAT(MAX(timestamp), '%Y-%m-%dT%TZ') AS newest FROM activity_logs");
+    assert.ok(Math.abs(india - Date.parse(newest)) < 60_000, newest);
+  });
+  await check("the Admin reads the log newest first, and can filter and search it", async () => {
+    const read = async (query = "") => expect(await admin("GET", `/api/activity${query}`), 200);
+    const all = await read("?limit=5");
+    assert.equal(all.logs.length, 5);
+    assert.ok(all.total > 20 && all.logs[0].id > all.logs[1].id);
+    assert.match(all.logs[0].timestamp, /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
+    assert.ok(all.types.includes("LOGIN_SUCCESS"));
+    assert.ok((await read("?type=failed")).logs.every((log) => log.actionType.endsWith("_FAILED")));
+    const found = await read("?type=LOGOUT&search=legacy.student");
+    assert.ok(found.total >= 1);
+    assert.equal(found.logs[0].user.email, "legacy.student@example.com");
+    assert.equal((await read("?from=2000-01-01&to=2000-01-02")).total, 0);
+    const today = all.logs[0].timestamp.slice(0, 10);
+    assert.ok((await read(`?from=${today}&to=${today}`)).total > 0);
+    expect(await admin("GET", "/api/activity?from=yesterday"), 400, /YYYY-MM-DD/);
+  });
+
+  console.log("\nSecurity");
+  await check("every answer carries the security headers, and the token stays in the cookie", async () => {
+    const res = await login("legacy.student@example.com", "StudPass1");
+    expect(res, 200);
+    assert.equal(res.data.token, undefined);
+    assert.match(res.headers.get("set-cookie"), /HttpOnly/i);
+    assert.match(res.headers.get("set-cookie"), /SameSite=Lax/i);
+    assert.match(res.headers.get("content-security-policy"), /script-src 'self';.*frame-ancestors 'none'/);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(res.headers.get("x-frame-options"), "DENY");
+    assert.equal(res.headers.get("x-powered-by"), null);
+  });
+  await check("only this site's own addresses may call the API", async () => {
+    for (const origin of ["https://shelf-sync-1.vercel.app", "http://evil.example"]) {
+      const res = await fetch(`${BASE}/api/auth/me`, { headers: { Origin: origin } });
+      assert.equal(res.status, 403, origin);
+    }
+  });
+  await check("no file is written for a route that takes none, and only photographs are accepted", async () => {
+    const folder = path.join(os.tmpdir(), "pcmcs-uploads");
+    const names = () => fs.readdir(folder).catch(() => []);
+    const before = new Set(await names());
+    expect(await guest("POST", "/api/auth/login", fileForm("x".repeat(1000), "junk.txt")), 400);
+    const picture = (type, name) => {
+      const form = new FormData();
+      const fields = { title: "Type Test", author: "Tester", description: "Test", price: "10", quantity: "1", category: "Education" };
+      for (const [key, value] of Object.entries(fields)) form.append(key, value);
+      form.append("coverImage", new Blob(["<svg/>"], { type }), name);
+      return form;
+    };
+    expect(await admin("POST", "/api/books/admin/add", picture("image/svg+xml", "cover.svg")), 400, /image file/);
+    await sleep(500);
+    assert.deepEqual((await names()).filter((name) => !before.has(name)), []);
+  });
+  // Only when the client has been built
+  if (await fs.access(path.join(serverDir, "../client/dist/index.html")).then(() => true, () => false)) {
+    await check("only the home page is offered to search engines; an unknown address is a 404", async () => {
+      const page = async (url) => {
+        const res = await fetch(BASE + url);
+        return { status: res.status, html: await res.text() };
+      };
+      const home = await page("/");
+      assert.equal(home.status, 200);
+      assert.match(home.html, /rel="canonical"/);
+      assert.doesNotMatch(home.html, /noindex/);
+      for (const [url, status] of [["/login", 200], ["/password/forgot", 200], ["/no-such-page", 404]]) {
+        const other = await page(url);
+        assert.equal(other.status, status, url);
+        assert.match(other.html, /noindex/, url);
+        assert.doesNotMatch(other.html, /rel="canonical"/, url);
+      }
+      for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt"]) {
+        const res = await page(file);
+        assert.equal(res.status, 200, file);
+        assert.doesNotMatch(res.html, /<div id="root">/, file);
+      }
+    });
+  }
 
   console.log("\nServer start and stop");
   await check("a busy port stops the server with a clear message", async () => {

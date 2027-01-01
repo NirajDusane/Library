@@ -4,7 +4,8 @@ import catchAsyncErrors from "../middlewares/catchAsyncErrors.js";
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { User, LibraryVisit, LibraryHoliday } from "../models/index.js";
 import { parseId } from "../utils/parseId.js";
-import { libraryStatus, istParts, parseSchedule, to12h } from "../utils/libraryHours.js";
+import { personName } from "../services/activityLog.js";
+import { libraryStatus, istParts, isRealDate, parseSchedule, to12h } from "../utils/libraryHours.js";
 import {
   closeStaleVisits,
   getSchedule,
@@ -19,13 +20,6 @@ import {
 
 // A second scan within this window is treated as an accidental double scan
 const DOUBLE_SCAN_MS = 60 * 1000;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-// YYYY-MM-DD that exists in the calendar (rejects 2027-02-30, which Date would roll over)
-const isRealDate = (str) => {
-  if (!DATE_RE.test(str)) return false;
-  const d = new Date(`${str}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === str;
-};
 
 const userInclude = {
   model: User,
@@ -126,6 +120,8 @@ export const scan = catchAsyncErrors(async (req, res, next) => {
     return { action: "checked_in", visit, message: "Checked in. Welcome to the library!" };
   });
   const result = await retryDeadlock(scanInTransaction);
+  res.locals.action = result.action === "checked_in" ? "CHECK_IN" : "CHECK_OUT";
+  res.locals.activity = `${personName(req.user)} ${result.action === "checked_in" ? "checked in to" : "checked out of"} the library`;
 
   res.status(200).json({ success: true, ...result });
 });
@@ -184,6 +180,7 @@ export const adminCheckout = catchAsyncErrors(async (req, res, next) => {
   if (!count) return next(new ErrorHandler("Visit not found or already checked out", 404));
 
   const visit = await LibraryVisit.findByPk(id, { include: [userInclude] });
+  res.locals.activity = `Checked out ${personName(visit.user)}`;
   res.status(200).json({ success: true, message: "Student checked out", visit });
 });
 
@@ -250,13 +247,16 @@ export const addHoliday = catchAsyncErrors(async (req, res, next) => {
   }
 
   const holiday = await LibraryHoliday.create({ date, reason });
+  res.locals.activity = `Added holiday ${date}: ${reason}`;
   res.status(201).json({ success: true, message: "Holiday added", holiday });
 });
 
 export const deleteHoliday = catchAsyncErrors(async (req, res, next) => {
   const id = parseId(req.params.id);
   if (!id) return next(new ErrorHandler("Invalid holiday id", 400));
+  const holiday = await LibraryHoliday.findByPk(id);
   const count = await LibraryHoliday.destroy({ where: { id } });
   if (!count) return next(new ErrorHandler("Holiday not found", 404));
+  res.locals.activity = `Deleted holiday ${holiday?.date}: ${holiday?.reason}`;
   res.status(200).json({ success: true, message: "Holiday removed" });
 });

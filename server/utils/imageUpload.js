@@ -8,9 +8,12 @@ export const imageUploadReady = () =>
       process.env.CLOUDINARY_CLIENT_SECRET
   );
 
+const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
+
 // Uploads a picture from the request. The service's own error text goes to the log only.
 export const uploadImage = async (file, options) => {
-  if (!file.mimetype?.startsWith("image/")) throw new ErrorHandler("Choose an image file (JPG or PNG)", 400);
+  // Photographs only: an SVG can carry scripts
+  if (!IMAGE_TYPES.includes(file.mimetype)) throw new ErrorHandler("Choose an image file (JPG or PNG)", 400);
   if (!imageUploadReady()) {
     throw new ErrorHandler("Image upload is not set up on this server. Save without an image.", 503);
   }

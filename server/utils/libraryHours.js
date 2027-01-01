@@ -11,7 +11,7 @@ export const DEFAULT_SCHEDULE = {
   6: { open: "10:00", close: "13:00" },
 };
 
-const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+export const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
 
 // "17:00" -> "5:00 PM", for messages shown to people
 export const to12h = (hhmm) => {
@@ -32,6 +32,13 @@ export const istParts = (date = new Date()) => {
     weekday: shifted.getUTCDay(),
     minutes: shifted.getUTCHours() * 60 + shifted.getUTCMinutes(),
   };
+};
+
+// YYYY-MM-DD that exists in the calendar (rejects 2027-02-30, which Date would roll over)
+export const isRealDate = (str) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const d = new Date(`${str}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === str;
 };
 
 // The instant at which HH:MM IST falls on the given IST calendar date

@@ -7,6 +7,9 @@ import { sendToken } from "../utils/sendToken.js";
 import { sendEmail, canSendLinkEmails } from "../utils/sendEmail.js";
 import { generateForgotPasswordEmailTemplate } from "../utils/emailTemplates.js";
 import { appUrl } from "../utils/appUrl.js";
+import { cookieOptions } from "../utils/cookieOptions.js";
+import { logActivity } from "../services/activityLog.js";
+import { emailFailureReason } from "../utils/emailFailure.js";
 import crypto from "crypto";
 
 const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
@@ -34,18 +37,18 @@ export const login = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Invalid email or password", 401));
   }
 
+  res.locals.activity = `${user.name} (${user.email}) signed in`;
   sendToken(user, 200, "Logged in successfully", res);
 });
 
 // ─── Logout ──────────────────────────────────────────────────────────────────
 export const logout = catchAsyncErrors(async (req, res, next) => {
+  res.locals.activity = `${req.user.name} (${req.user.email}) signed out`;
   res
     .status(200)
     .cookie("token", null, {
       expires: new Date(Date.now()),
-      httpOnly: true,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      secure: process.env.NODE_ENV === "production",
+      ...cookieOptions(),
     })
     .json({
       success: true,
@@ -77,6 +80,7 @@ const sendResetLink = async (user) => {
     await sendEmail(user.email, "Library password recovery", message);
   } catch (error) {
     console.error("❌ Password reset email failed:", error.message);
+    logActivity("RESET_EMAIL_FAILED", `Password reset email to ${user.email} failed: ${emailFailureReason(error)}`, user.id);
     await User.update(
       { resetPasswordToken: null, resetPasswordExpire: null },
       { where: { id: user.id, resetPasswordToken: hashToken(resetToken) } }
@@ -98,6 +102,8 @@ export const forgotPassword = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Your account is not active. Please contact the library.", 403));
   }
 
+  res.locals.user = user;
+  res.locals.activity = `Password reset link requested for ${user.email}`;
   // Answered before the email goes out, so the page does not wait for the mail server
   res.status(200).json({ success: true, message: RESET_SENT });
   sendResetLink(user).catch((error) => console.error("❌ Password reset failed:", error.message));
@@ -158,17 +164,20 @@ export const resetPassword = catchAsyncErrors(async (req, res) => {
     expireField: "resetPasswordExpire",
     invalidMessage: "Invalid or expired password reset token",
   });
+  res.locals.activity = `${user.email} reset their password with an emailed link`;
   sendToken(user, 200, "Password reset successfully", res);
 });
 
 // First password of an admin-created student. No automatic login.
 export const setupPassword = catchAsyncErrors(async (req, res) => {
-  await usePasswordLink(req, {
+  const user = await usePasswordLink(req, {
     tokenField: "setupToken",
     expireField: "setupTokenExpire",
     invalidMessage: "This link is invalid, already used or expired. Ask the library to send a new one.",
     only: { passwordSetAt: null }, // never replaces an existing password
   });
+  res.locals.user = user;
+  res.locals.activity = `${user.email} created their first password`;
   res.status(200).json({ success: true, message: "Password created. You can now log in." });
 });
 
@@ -178,7 +187,7 @@ export const updatePassword = catchAsyncErrors(async (req, res, next) => {
 
   const { currentPassword, newPassword, confirmNewPassword } = req.body;
 
-  if (!currentPassword || !newPassword || !confirmNewPassword) {
+  if ([currentPassword, newPassword, confirmNewPassword].some((value) => typeof value !== "string" || !value)) {
     return next(new ErrorHandler("Please fill all password fields", 400));
   }
 
@@ -209,7 +218,9 @@ export const updatePassword = catchAsyncErrors(async (req, res, next) => {
   }
 
   user.password = await bcrypt.hash(newPassword, 10);
+  user.passwordSetAt = new Date(); // signs out every other session
   await user.save();
 
+  res.locals.activity = `${user.email} changed their password`;
   sendToken(user, 200, "Password updated successfully", res);
 });

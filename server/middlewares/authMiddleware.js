@@ -31,6 +31,12 @@ export const isAuthenticated = async (req, res, next) => {
       return next(new ErrorHandler("This account is not active. Please contact the library.", 401));
     }
 
+    // A new password ends the sessions opened with the old one. One second of
+    // slack: the database may round the time up
+    if (user.passwordSetAt && decoded.iat < Math.floor(user.passwordSetAt.getTime() / 1000) - 1) {
+      return next(new ErrorHandler("Your password has changed. Please login again.", 401));
+    }
+
     req.user = user;
     next();
   } catch (error) {

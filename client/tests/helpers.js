@@ -15,13 +15,14 @@ export const PUBLIC_PAGES = [
   ["landing", "/"],
   ["login", "/login"],
   ["forgot password", "/password/forgot"],
+  ["page not found", "/no-such-page"],
   ["reset password", `/password/reset/${"0".repeat(40)}`],
   ["set password", `/password/setup/${"0".repeat(40)}`],
 ];
 
 // The signed-in app changes pages through the side menu, not the address bar
 export const PAGES = {
-  admin: ["Dashboard", "Library Visits", "Catalog", "AI Picks", "Inventory", "Categories", "User Base", "Change Requests", "Suggestions"],
+  admin: ["Dashboard", "Library Visits", "Catalog", "AI Picks", "Inventory", "Categories", "User Base", "Change Requests", "Suggestions", "Activity Log"],
   student: ["Dashboard", "Library Check-in", "Catalog", "AI Picks", "My Records", "Suggestions"],
 };
 
